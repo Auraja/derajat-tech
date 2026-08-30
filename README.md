@@ -38,12 +38,6 @@ npm run lint     # Run the linter
 npm run preview  # Preview the production build
 ```
 
-## Contact
-
-- Email: [derajat03@gmail.com](mailto:derajat03@gmail.com)
-- LinkedIn: [Derajat Salim Wibowo](https://www.linkedin.com/in/derajat-salim-wibowo/)
-- GitHub: [Auraja (DerajatSW)](https://github.com/Auraja)
-
 ## License
 
 All rights reserved © 2026 Derajat Salim Wibowo.
