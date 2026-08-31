@@ -252,8 +252,6 @@ function App() {
     let frameId: number;
     let heroVisible = true;
     let previousTime = 0;
-    const mouseWorld = new THREE.Vector3();
-    const direction = new THREE.Vector3();
     const visibilityObserver = new IntersectionObserver(([entry]) => {
       heroVisible = entry.isIntersecting;
     }, { threshold: 0.01 });
@@ -270,18 +268,22 @@ function App() {
       pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * pointerEase;
       pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * pointerEase;
 
-      const rotationYTarget = pointerCurrent.x * 0.12 + elapsed * (prefersReducedMotion ? 0.002 : 0.012);
-      const rotationXTarget = -pointerCurrent.y * 0.08;
+      const idleRotationY = prefersReducedMotion ? 0 : Math.sin(elapsed * 0.18) * 0.035;
+      const idleRotationX = prefersReducedMotion ? 0 : Math.cos(elapsed * 0.14) * 0.018;
+      const rotationYTarget = pointerCurrent.x * 0.14 + idleRotationY;
+      const rotationXTarget = -pointerCurrent.y * 0.09 + idleRotationX;
+      const positionXTarget = pointerCurrent.x * 0.5;
+      const positionYTarget = pointerCurrent.y * 0.35;
       particleSystem.rotation.y += (rotationYTarget - particleSystem.rotation.y) * 0.04 * frameScale;
       particleSystem.rotation.x += (rotationXTarget - particleSystem.rotation.x) * 0.04 * frameScale;
+      particleSystem.position.x += (positionXTarget - particleSystem.position.x) * 0.055 * frameScale;
+      particleSystem.position.y += (positionYTarget - particleSystem.position.y) * 0.055 * frameScale;
       lineSystem.rotation.y = particleSystem.rotation.y;
       lineSystem.rotation.x = particleSystem.rotation.x;
+      lineSystem.position.x = particleSystem.position.x;
+      lineSystem.position.y = particleSystem.position.y;
 
       const pos = pointsGeometry.attributes.position.array as Float32Array;
-      mouseWorld.set(pointerCurrent.x, pointerCurrent.y, 0.5).unproject(camera);
-      direction.copy(mouseWorld).sub(camera.position).normalize();
-      const distanceToPlane = -camera.position.z / direction.z;
-      mouseWorld.copy(camera.position).add(direction.multiplyScalar(distanceToPlane));
 
       for (let i = 0; i < pointCount; i++) {
         const i3 = i * 3;
@@ -290,13 +292,9 @@ function App() {
         const baseX = basePositions[i3] + Math.sin(elapsed * 0.42 + phase) * driftAmount;
         const baseY = basePositions[i3 + 1] + Math.cos(elapsed * 0.36 + phase) * driftAmount;
         const baseZ = basePositions[i3 + 2] + Math.sin(elapsed * 0.28 + phase) * driftAmount * 0.7;
-        const dx = mouseWorld.x - baseX;
-        const dy = mouseWorld.y - baseY;
-        const pointerDistance = Math.sqrt(dx * dx + dy * dy);
-        const influence = Math.max(0, 1 - pointerDistance / 3.8);
-        pos[i3] = baseX + dx * influence * 0.22;
-        pos[i3 + 1] = baseY + dy * influence * 0.22;
-        pos[i3 + 2] = baseZ + influence * 0.18;
+        pos[i3] = baseX;
+        pos[i3 + 1] = baseY;
+        pos[i3 + 2] = baseZ;
       }
       pointsGeometry.attributes.position.needsUpdate = true;
 
