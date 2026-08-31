@@ -3,18 +3,45 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --font-display: Georgia, "Noto Serif", serif;
+  }
+  *, *::before, *::after {
+    font-family: var(--font-display) !important;
+  }
   html, body {
     margin: 0;
     padding: 0;
+    min-width: 320px;
+    background: #e9eff2;
   }
   body {
     overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+    font-family: var(--font-display);
+  }
+  button, a {
+    touch-action: manipulation;
+  }
+  section[id] {
+    scroll-margin-top: 5rem;
   }
   main > :first-child {
     margin-top: 0 !important;
   }
   main > :last-child {
     margin-bottom: 0 !important;
+  }
+}
+
+@supports (padding: env(safe-area-inset-left)) {
+  .safe-inline {
+    padding-left: max(24px, env(safe-area-inset-left));
+    padding-right: max(24px, env(safe-area-inset-right));
+  }
+  .safe-bottom {
+    padding-bottom: max(2rem, env(safe-area-inset-bottom));
   }
 }
 

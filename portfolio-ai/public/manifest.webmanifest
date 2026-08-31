@@ -1,0 +1,17 @@
+{
+  "name": "Derajat Salim Wibowo — AI Engineer & Solutions Consultant",
+  "short_name": "Derajat Wibowo",
+  "description": "AI engineering, solution architecture, applied research, and practical AI education.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#e9eff2",
+  "theme_color": "#17334f",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

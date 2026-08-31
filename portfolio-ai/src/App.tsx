@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback, type FormEvent } from 'react';
 import * as THREE from 'three';
 
 const NAV_ITEMS = [
@@ -7,6 +7,116 @@ const NAV_ITEMS = [
   { id: 'research', label: 'Research' },
   { id: 'contact', label: 'Contact' },
 ];
+
+const CORE_FOCUS = [
+  {
+    icon: 'developer_board',
+    title: 'Build',
+    description: 'AI applications, machine learning systems, computer vision solutions, LLM applications, RAG systems, AI agents, and automation workflows.',
+  },
+  {
+    icon: 'architecture',
+    title: 'Architect',
+    description: 'AI solution architecture, technical workflows, proof-of-concept design, implementation strategy, and system integration.',
+  },
+  {
+    icon: 'strategy',
+    title: 'Consult',
+    description: 'AI opportunity assessment, requirement gathering, adoption strategy, technology recommendations, and business-to-technical translation.',
+  },
+  {
+    icon: 'school',
+    title: 'Enable',
+    description: 'Corporate training, technical mentoring, curriculum development, workshops, and practical AI education.',
+  },
+];
+
+const CASE_STUDY_FRAMEWORK = [
+  ['Problem', 'The business, research, or technical challenge being addressed.'],
+  ['Context', 'The operational setting, dataset, constraints, and relevant assumptions.'],
+  ['Role', 'The scope of technical ownership and contribution.'],
+  ['Approach', 'The selected methods, models, architectures, and design decisions.'],
+  ['Architecture', 'How data, models, APIs, services, infrastructure, and interfaces interact.'],
+  ['Evaluation', 'The relevant quantitative and qualitative measures.'],
+  ['Results', 'The observed technical performance and outcomes.'],
+  ['Impact', 'The research relevance, operational value, business implications, or learning outcomes.'],
+];
+
+const WORK_AREAS = [
+  'Generative AI & LLM Systems',
+  'AI Agents & RAG',
+  'Machine Learning',
+  'Computer Vision',
+  'Natural Language Processing',
+  'Data Science',
+  'AI Automation',
+  'AI Solution Architecture',
+];
+
+const RESEARCH_AREAS = [
+  {
+    icon: 'model_training',
+    title: 'Machine Learning & Deep Learning',
+    description: 'Model evaluation, optimization, generalization, class imbalance, and deployment considerations.',
+  },
+  {
+    icon: 'visibility',
+    title: 'Computer Vision',
+    description: 'Image classification, object detection, preprocessing, medical imaging, and visual intelligence systems.',
+  },
+  {
+    icon: 'auto_awesome',
+    title: 'Generative AI & LLMs',
+    description: 'Language model behavior, prompting, structured generation, tool use, and application design.',
+  },
+  {
+    icon: 'database',
+    title: 'Retrieval-Augmented Generation',
+    description: 'Embeddings, retrieval strategies, vector search, chunking, context construction, and evaluation.',
+  },
+  {
+    icon: 'account_tree',
+    title: 'AI Agents',
+    description: 'Tool-using agents, workflow orchestration, memory, autonomous execution, and multi-step reasoning systems.',
+  },
+  {
+    icon: 'hub',
+    title: 'AI Systems & Architecture',
+    description: 'Integration across models, data, APIs, infrastructure, and operational workflows.',
+  },
+];
+
+const COLLABORATION_AREAS = [
+  ['AI Engineering', 'Development of intelligent applications and AI-powered systems.'],
+  ['Solution Architecture', 'Design of AI workflows, system architecture, and proof-of-concept solutions.'],
+  ['AI Consulting', 'AI adoption, opportunity assessment, technical recommendations, and implementation planning.'],
+  ['Research Collaboration', 'Applied AI research, experimentation, architecture studies, and technical exploration.'],
+  ['Corporate Training', 'Professional programs in Artificial Intelligence, Generative AI, Machine Learning, Data Science, and related technologies.'],
+];
+
+const ICON_PATHS: Record<string, string> = {
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  close: 'M6 6l12 12M18 6 6 18',
+  arrow_forward: 'M5 12h14m-5-5 5 5-5 5',
+  developer_board: 'M4 5h16v12H4zM8 21h8M12 17v4M8 9l-2 2 2 2M16 9l2 2-2 2',
+  architecture: 'M4 20h16M6 20V10l6-6 6 6v10M9 20v-6h6v6',
+  strategy: 'M5 18l5-5 3 3 6-8M5 6h4v4H5zM17 5h4v4h-4zM10 14h4v4h-4z',
+  school: 'M3 10l9-5 9 5-9 5-9-5zM7 12.5V17c3 2 7 2 10 0v-4.5M21 10v6',
+  model_training: 'M12 3a7 7 0 1 0 7 7M16 3h5v5M21 3l-5 5M9 10h6M9 14h4',
+  visibility: 'M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  auto_awesome: 'M12 3l1.3 3.7L17 8l-3.7 1.3L12 13l-1.3-3.7L7 8l3.7-1.3L12 3zM18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14zM6 13l.8 2.2L9 16l-2.2.8L6 19l-.8-2.2L3 16l2.2-.8L6 13z',
+  database: 'M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3zM5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6',
+  account_tree: 'M4 4h6v5H4zM14 15h6v5h-6zM4 15h6v5H4zM10 6.5h3a3 3 0 0 1 3 3V15M7 9v6',
+  hub: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.5 3.5M14.9 14.9l3.5 3.5M18.4 5.6l-3.5 3.5M9.1 14.9l-3.5 3.5',
+};
+
+function Icon({ name, className = '' }: { name: string; className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={ICON_PATHS[name]} />
+    </svg>
+  );
+}
 
 function App() {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -43,46 +153,61 @@ function App() {
     }
   }, []);
 
-  // ─── Three.js neural network animation ───
+  const handleContactSubmit = useCallback((event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const name = String(formData.get('name') ?? '').trim();
+    const email = String(formData.get('email') ?? '').trim();
+    const subject = String(formData.get('subject') ?? '').trim();
+    const message = String(formData.get('message') ?? '').trim();
+    const emailSubject = encodeURIComponent(subject || `Portfolio inquiry from ${name}`);
+    const emailBody = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+    window.location.href = `mailto:derajat03@gmail.com?subject=${emailSubject}&body=${emailBody}`;
+  }, []);
+
+  // Three.js neural network animation
   useEffect(() => {
     if (!mountRef.current) return;
     const container = mountRef.current;
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    const renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: !isMobile,
+      powerPreference: 'high-performance',
+    });
 
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.15 : 1.5));
+    renderer.domElement.style.pointerEvents = 'none';
 
     while (container.firstChild) container.removeChild(container.firstChild);
     container.appendChild(renderer.domElement);
 
-    // Use fewer points for smoother performance
-    const pointCount = 200;
+    const pointCount = isMobile ? 90 : 150;
     const positions = new Float32Array(pointCount * 3);
-    const originalPositions = new Float32Array(pointCount * 3);
-    const velocities = new Float32Array(pointCount * 3);
+    const basePositions = new Float32Array(pointCount * 3);
+    const phases = new Float32Array(pointCount);
 
     for (let i = 0; i < pointCount; i++) {
       const i3 = i * 3;
       positions[i3] = (Math.random() - 0.5) * 20;
       positions[i3 + 1] = (Math.random() - 0.5) * 14;
       positions[i3 + 2] = (Math.random() - 0.5) * 10;
-      originalPositions[i3] = positions[i3];
-      originalPositions[i3 + 1] = positions[i3 + 1];
-      originalPositions[i3 + 2] = positions[i3 + 2];
-      velocities[i3] = (Math.random() - 0.5) * 0.003;
-      velocities[i3 + 1] = (Math.random() - 0.5) * 0.003;
-      velocities[i3 + 2] = (Math.random() - 0.5) * 0.003;
+      basePositions[i3] = positions[i3];
+      basePositions[i3 + 1] = positions[i3 + 1];
+      basePositions[i3 + 2] = positions[i3 + 2];
+      phases[i] = Math.random() * Math.PI * 2;
     }
 
     const pointsGeometry = new THREE.BufferGeometry();
     pointsGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-
     const pointsMaterial = new THREE.PointsMaterial({
-      color: 0x0ea5e9,
-      size: 0.1,
+      color: 0x3f6783,
+      size: isMobile ? 0.12 : 0.1,
       transparent: true,
       opacity: 0.85,
       sizeAttenuation: true,
@@ -90,7 +215,6 @@ function App() {
     const particleSystem = new THREE.Points(pointsGeometry, pointsMaterial);
     scene.add(particleSystem);
 
-    // Pre-compute connections once
     const connectionIndices: number[] = [];
     const tempVec = new THREE.Vector3();
     const tempVec2 = new THREE.Vector3();
@@ -98,96 +222,84 @@ function App() {
       for (let j = i + 1; j < pointCount; j++) {
         tempVec.set(positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]);
         tempVec2.set(positions[j * 3], positions[j * 3 + 1], positions[j * 3 + 2]);
-        if (tempVec.distanceTo(tempVec2) < 2.5) {
-          connectionIndices.push(i, j);
-        }
+        if (tempVec.distanceTo(tempVec2) < (isMobile ? 2.8 : 2.5)) connectionIndices.push(i, j);
       }
     }
 
     const linePositions = new Float32Array(connectionIndices.length * 3);
     const lineGeometry = new THREE.BufferGeometry();
     lineGeometry.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
-    const lineMaterial = new THREE.LineBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.15 });
+    const lineMaterial = new THREE.LineBasicMaterial({ color: 0x90b4c6, transparent: true, opacity: 0.2 });
     const lineSystem = new THREE.LineSegments(lineGeometry, lineMaterial);
     scene.add(lineSystem);
-
     camera.position.z = 7;
 
-    // Track mouse in normalized device coords, interpolate smoothly
-    const mouseTarget = { x: 0, y: 0 };
-    const mouseCurrent = { x: 0, y: 0 };
-
-    const onMouseMove = (e: MouseEvent) => {
+    const pointerTarget = { x: 0, y: 0 };
+    const pointerCurrent = { x: 0, y: 0 };
+    const onPointerMove = (event: PointerEvent) => {
       const rect = container.getBoundingClientRect();
-      mouseTarget.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      mouseTarget.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      const inside = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+      if (!inside) {
+        pointerTarget.x = 0;
+        pointerTarget.y = 0;
+        return;
+      }
+      pointerTarget.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerTarget.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
     };
-
-    const onTouchMove = (e: TouchEvent) => {
-      if (e.touches.length === 0) return;
-      const rect = container.getBoundingClientRect();
-      mouseTarget.x = ((e.touches[0].clientX - rect.left) / rect.width) * 2 - 1;
-      mouseTarget.y = -((e.touches[0].clientY - rect.top) / rect.height) * 2 + 1;
-    };
-
-    container.addEventListener('mousemove', onMouseMove);
-    container.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
 
     let frameId: number;
+    let heroVisible = true;
+    let previousTime = 0;
+    const mouseWorld = new THREE.Vector3();
+    const direction = new THREE.Vector3();
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      heroVisible = entry.isIntersecting;
+    }, { threshold: 0.01 });
+    visibilityObserver.observe(container);
 
-    const animate = () => {
+    const animate = (time: number) => {
       frameId = requestAnimationFrame(animate);
+      if (!heroVisible || document.hidden) return;
 
-      // Smooth mouse interpolation
-      mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * 0.08;
-      mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * 0.08;
+      const frameScale = previousTime ? Math.min((time - previousTime) / 16.67, 2) : 1;
+      previousTime = time;
+      const elapsed = time * 0.001;
+      const pointerEase = 1 - Math.pow(0.78, frameScale);
+      pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * pointerEase;
+      pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * pointerEase;
 
-      particleSystem.rotation.y += 0.0002;
-      particleSystem.rotation.x += 0.00008;
+      const rotationYTarget = pointerCurrent.x * 0.12 + elapsed * (prefersReducedMotion ? 0.002 : 0.012);
+      const rotationXTarget = -pointerCurrent.y * 0.08;
+      particleSystem.rotation.y += (rotationYTarget - particleSystem.rotation.y) * 0.04 * frameScale;
+      particleSystem.rotation.x += (rotationXTarget - particleSystem.rotation.x) * 0.04 * frameScale;
       lineSystem.rotation.y = particleSystem.rotation.y;
       lineSystem.rotation.x = particleSystem.rotation.x;
 
       const pos = pointsGeometry.attributes.position.array as Float32Array;
-
-      // Unproject mouse to 3D at z=0
-      const mouseWorld = new THREE.Vector3(mouseCurrent.x, mouseCurrent.y, 0.5).unproject(camera);
-      const dir = mouseWorld.sub(camera.position).normalize();
-      const dist = -camera.position.z / dir.z;
-      const mouse3D = camera.position.clone().add(dir.multiplyScalar(dist));
+      mouseWorld.set(pointerCurrent.x, pointerCurrent.y, 0.5).unproject(camera);
+      direction.copy(mouseWorld).sub(camera.position).normalize();
+      const distanceToPlane = -camera.position.z / direction.z;
+      mouseWorld.copy(camera.position).add(direction.multiplyScalar(distanceToPlane));
 
       for (let i = 0; i < pointCount; i++) {
         const i3 = i * 3;
-
-        // Drift
-        pos[i3] += velocities[i3];
-        pos[i3 + 1] += velocities[i3 + 1];
-        pos[i3 + 2] += velocities[i3 + 2];
-
-        // Return toward original
-        const dx = pos[i3] - originalPositions[i3];
-        const dy = pos[i3 + 1] - originalPositions[i3 + 1];
-        const dz = pos[i3 + 2] - originalPositions[i3 + 2];
-        const driftDist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (driftDist > 1.2) {
-          pos[i3] += (originalPositions[i3] - pos[i3]) * 0.01;
-          pos[i3 + 1] += (originalPositions[i3 + 1] - pos[i3 + 1]) * 0.01;
-          pos[i3 + 2] += (originalPositions[i3 + 2] - pos[i3 + 2]) * 0.01;
-        }
-
-        // Mouse attraction — simple distance in XY
-        const mx = mouse3D.x - pos[i3];
-        const my = mouse3D.y - pos[i3 + 1];
-        const mouseDist = Math.sqrt(mx * mx + my * my);
-        if (mouseDist < 3) {
-          const strength = (1 - mouseDist / 3) * 0.04;
-          pos[i3] += mx * strength;
-          pos[i3 + 1] += my * strength;
-        }
+        const phase = phases[i];
+        const driftAmount = prefersReducedMotion ? 0 : 0.12;
+        const baseX = basePositions[i3] + Math.sin(elapsed * 0.42 + phase) * driftAmount;
+        const baseY = basePositions[i3 + 1] + Math.cos(elapsed * 0.36 + phase) * driftAmount;
+        const baseZ = basePositions[i3 + 2] + Math.sin(elapsed * 0.28 + phase) * driftAmount * 0.7;
+        const dx = mouseWorld.x - baseX;
+        const dy = mouseWorld.y - baseY;
+        const pointerDistance = Math.sqrt(dx * dx + dy * dy);
+        const influence = Math.max(0, 1 - pointerDistance / 3.8);
+        pos[i3] = baseX + dx * influence * 0.22;
+        pos[i3 + 1] = baseY + dy * influence * 0.22;
+        pos[i3 + 2] = baseZ + influence * 0.18;
       }
-
       pointsGeometry.attributes.position.needsUpdate = true;
 
-      // Update line positions
       const lp = lineGeometry.attributes.position.array as Float32Array;
       for (let k = 0; k < connectionIndices.length; k++) {
         const idx = connectionIndices[k];
@@ -196,31 +308,32 @@ function App() {
         lp[k * 3 + 2] = pos[idx * 3 + 2];
       }
       lineGeometry.attributes.position.needsUpdate = true;
-
       renderer.render(scene, camera);
     };
 
     const onResize = () => {
-      const w = container.clientWidth;
-      const h = container.clientHeight;
-      camera.aspect = w / h;
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      if (!width || !height) return;
+      camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      renderer.setSize(width, height);
     };
-    window.addEventListener('resize', onResize);
-
-    animate();
+    const resizeObserver = new ResizeObserver(onResize);
+    resizeObserver.observe(container);
+    frameId = requestAnimationFrame(animate);
 
     return () => {
       cancelAnimationFrame(frameId);
-      container.removeEventListener('mousemove', onMouseMove);
-      container.removeEventListener('touchmove', onTouchMove);
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('pointermove', onPointerMove);
+      visibilityObserver.disconnect();
+      resizeObserver.disconnect();
       renderer.dispose();
       pointsGeometry.dispose();
       pointsMaterial.dispose();
       lineGeometry.dispose();
       lineMaterial.dispose();
+      if (renderer.domElement.parentElement === container) container.removeChild(renderer.domElement);
     };
   }, []);
 
@@ -232,8 +345,8 @@ function App() {
   return (
     <div className="bg-surface font-body-md text-on-surface antialiased min-h-screen scroll-smooth">
       {/* ─── HEADER ─── */}
-      <header className="fixed top-0 w-full z-50 bg-surface-white/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] transition-all duration-300">
-        <div className="h-20 max-w-container-max mx-auto px-margin-base flex items-center justify-between">
+      <header className="fixed top-0 w-full z-50 bg-[#e9eff2]/90 backdrop-blur-xl border-b border-primary/15 shadow-[0_8px_30px_rgba(23,51,79,0.08)] transition-all duration-300">
+        <div className="h-16 md:h-20 max-w-container-max mx-auto px-margin-base safe-inline flex items-center justify-between">
           <div className="flex items-center">
             <span className="font-headline-md text-body-md tracking-tight text-on-surface">Derajat Salim Wibowo</span>
           </div>
@@ -243,8 +356,8 @@ function App() {
             ))}
           </nav>
           <div className="flex items-center gap-4">
-            <button className="p-2 text-on-surface-variant hover:text-primary transition-colors lg:hidden" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-              <span className="material-symbols-outlined">{mobileMenuOpen ? 'close' : 'menu'}</span>
+            <button className="w-11 h-11 flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors lg:hidden" aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+              <Icon name={mobileMenuOpen ? 'close' : 'menu'} className="w-6 h-6" />
             </button>
           </div>
         </div>
@@ -257,29 +370,29 @@ function App() {
         )}
       </header>
 
-      <main className="w-full pt-20 bg-surface">
+      <main className="w-full pt-16 md:pt-20 bg-surface">
         <div className="flex flex-col w-full">
 
           {/* ═══════════ ABOUT ═══════════ */}
-          <section id="about" className="relative min-h-[870px] flex items-center bg-surface overflow-hidden">
+          <section id="about" className="relative min-h-[calc(100svh-4rem)] md:min-h-[calc(100svh-5rem)] flex items-start bg-gradient-to-br from-[#90b4c6] via-[#e9eff2] to-[#90b4c6] overflow-hidden">
             <div ref={mountRef} className="absolute inset-0 w-full h-full mix-blend-multiply opacity-80 z-0"></div>
             <div className="absolute inset-0 pointer-events-none opacity-20 z-0">
               <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-primary-fixed rounded-full blur-[120px] mix-blend-multiply opacity-50 translate-x-1/3 -translate-y-1/3"></div>
               <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-tertiary-fixed rounded-full blur-[100px] mix-blend-multiply opacity-30 -translate-x-1/4 translate-y-1/4"></div>
             </div>
-            <div className="relative max-w-container-max mx-auto px-margin-base w-full z-10 grid grid-cols-12 gap-gutter items-center pointer-events-none py-20">
-              <div className="col-span-12 md:col-span-8 lg:col-span-7 flex flex-col gap-6 pointer-events-auto bg-surface/40 md:bg-transparent backdrop-blur-sm md:backdrop-blur-none p-6 md:p-0 rounded-2xl">
+            <div className="relative max-w-container-max mx-auto px-margin-base safe-inline w-full z-10 grid grid-cols-12 gap-gutter items-start pointer-events-none pt-10 pb-14 sm:pt-14 md:pt-16 md:pb-20">
+              <div className="col-span-12 md:col-span-9 lg:col-span-7 flex flex-col gap-5 md:gap-6 pointer-events-auto bg-surface/60 md:bg-transparent backdrop-blur-sm md:backdrop-blur-none p-5 md:p-0 rounded-2xl">
                 <div className="inline-flex items-center gap-2">
                   <div className="w-12 h-[1px] bg-primary"></div>
                   <span className="font-label-caps text-label-caps text-primary tracking-widest uppercase">Derajat Salim Wibowo</span>
                 </div>
-                <h1 className="font-headline-xl text-headline-xl text-text-main">AI Engineer &amp;<br />Solutions Consultant</h1>
-                <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mt-4">I build intelligent systems, design practical AI solutions, explore emerging technologies, and teach AI through real-world projects and professional training.</p>
-                <div className="flex flex-wrap gap-4 mt-8">
-                  <a className="px-8 py-4 bg-primary text-on-primary font-label-caps text-label-caps rounded-DEFAULT hover:bg-on-primary-fixed-variant transition-colors inline-flex items-center gap-2 shadow-md cursor-pointer" onClick={() => scrollTo('work')}>
-                    View Selected Work <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                <h1 className="font-headline-xl text-[42px] leading-[1.08] sm:text-[54px] lg:text-headline-xl text-text-main">AI Engineer &amp;<br />Solutions Consultant</h1>
+                <p className="font-body-lg text-[18px] leading-7 md:text-body-lg text-on-surface-variant max-w-2xl mt-2 md:mt-4">Building intelligent systems, architecting practical AI solutions, and advancing applied AI across business, research, and education.</p>
+                <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 md:gap-4 mt-5 md:mt-8">
+                  <a className="w-full sm:w-auto justify-center px-8 py-4 bg-primary text-on-primary font-label-caps text-label-caps rounded-DEFAULT hover:bg-on-primary-fixed-variant transition-colors inline-flex items-center gap-2 shadow-md cursor-pointer" onClick={() => scrollTo('work')}>
+                    View Selected Work <Icon name="arrow_forward" className="w-[18px] h-[18px]" />
                   </a>
-                  <a className="px-8 py-4 bg-surface-white/80 backdrop-blur-sm border border-primary text-primary font-label-caps text-label-caps rounded-DEFAULT hover:bg-primary-fixed hover:border-primary-fixed transition-colors cursor-pointer" onClick={() => scrollTo('contact')}>
+                  <a className="w-full sm:w-auto text-center px-8 py-4 bg-surface-white/80 backdrop-blur-sm border border-primary text-primary font-label-caps text-label-caps rounded-DEFAULT hover:bg-primary-fixed hover:border-primary-fixed transition-colors cursor-pointer" onClick={() => scrollTo('contact')}>
                     Get in Touch
                   </a>
                 </div>
@@ -287,156 +400,106 @@ function App() {
             </div>
           </section>
 
-          {/* Intro & Philosophy */}
-          <section className="py-section-gap bg-surface-container-lowest">
+          {/* About */}
+          <section className="py-20 md:py-section-gap bg-gradient-to-br from-[#e9eff2] via-[#e9eff2] to-[#90b4c6]">
             <div className="max-w-container-max mx-auto px-margin-base">
               <div className="grid grid-cols-12 gap-gutter">
                 <div className="col-span-12 lg:col-span-4 flex flex-col gap-8">
                   <div className="flex flex-col gap-2">
-                    <span className="font-label-caps text-label-caps text-outline uppercase tracking-widest">[01] The Approach</span>
-                    <h2 className="font-headline-lg text-headline-lg text-text-main">Bridging Theory &amp; Production</h2>
+                    <span className="font-label-caps text-label-caps text-outline uppercase tracking-widest">[01] About</span>
+                    <h2 className="font-headline-lg text-[36px] leading-tight md:text-headline-lg text-text-main">Engineering AI for practical impact</h2>
                   </div>
                 </div>
-                <div className="col-span-12 lg:col-span-7 lg:col-start-6 flex flex-col gap-6">
-                  <p className="font-body-lg text-body-lg text-on-surface-variant">Artificial Intelligence is only as valuable as its practical application. My focus is on architecting AI solutions that are robust, scalable, and deeply aligned with business objectives. From conceptualizing Generative AI pipelines to deploying resilient machine learning models, I prioritize elegant engineering over complexity.</p>
-                  <div className="w-full h-[1px] bg-border-subtle my-4"></div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-                    <div className="flex flex-col gap-2">
-                      <span className="material-symbols-outlined text-primary text-[32px]">architecture</span>
-                      <h3 className="font-headline-md text-body-md font-bold text-text-main mt-2">Scalable Architecture</h3>
-                      <p className="font-body-md text-on-surface-variant">Designing systems that grow seamlessly with data volume and user demand.</p>
+                <div className="col-span-12 lg:col-span-7 lg:col-start-6 flex flex-col gap-5">
+                  <p className="font-body-lg text-body-lg text-on-surface-variant">I work across AI engineering, solution architecture, consulting, and applied AI education.</p>
+                  <p className="font-body-md text-on-surface-variant">My technical focus spans Generative AI, Large Language Models, AI agents, Retrieval-Augmented Generation, Machine Learning, Deep Learning, Computer Vision, Natural Language Processing, Data Science, and AI automation.</p>
+                  <p className="font-body-md text-on-surface-variant">My professional experience includes identifying AI adoption opportunities, gathering business and technical requirements, recommending suitable technologies, developing proof-of-concept solutions, and translating organizational needs into practical implementation roadmaps.</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3">
+                    <div className="bg-[#17334f] rounded-2xl p-6 border border-white/10 shadow-[0_18px_50px_rgba(23,51,79,0.22)]">
+                      <span className="font-headline-lg text-[42px] text-primary-fixed-dim block">35+</span>
+                      <p className="font-body-md text-[#e9eff2] mt-2">Professional AI training programs delivered or developed.</p>
                     </div>
-                    <div className="flex flex-col gap-2">
-                      <span className="material-symbols-outlined text-primary text-[32px]">model_training</span>
-                      <h3 className="font-headline-md text-body-md font-bold text-text-main mt-2">Applied Research</h3>
-                      <p className="font-body-md text-on-surface-variant">Translating cutting-edge papers into production-ready software solutions.</p>
+                    <div className="bg-primary-fixed/60 rounded-2xl p-6 border border-primary/15 shadow-[0_18px_50px_rgba(0,101,145,0.10)]">
+                      <span className="font-headline-lg text-[42px] text-primary block">20+</span>
+                      <p className="font-body-md text-on-surface-variant mt-2">AI learning modules for public institutions, BUMN, enterprises, multinational companies, and universities.</p>
                     </div>
                   </div>
                 </div>
               </div>
+
             </div>
           </section>
 
-          {/* Expertise Bento */}
-          <section className="py-section-gap bg-surface">
+          {/* Core Focus */}
+          <section className="py-20 md:py-section-gap bg-[#e9eff2] relative overflow-hidden">
+            <div className="absolute -top-24 -right-24 w-80 h-80 bg-primary-fixed/50 rounded-full blur-3xl pointer-events-none"></div>
             <div className="max-w-container-max mx-auto px-margin-base">
               <div className="mb-gutter">
-                <span className="font-label-caps text-label-caps text-outline uppercase tracking-widest block mb-4">[02] Expertise</span>
-                <h2 className="font-headline-lg text-headline-lg text-text-main">Technical Capabilities</h2>
+                <span className="font-label-caps text-label-caps text-outline uppercase tracking-widest block mb-4">[02] Core Focus</span>
+                <h2 className="font-headline-lg text-[36px] leading-tight md:text-headline-lg text-text-main">From opportunity to implementation</h2>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 auto-rows-[300px]">
-                <div className="md:col-span-8 bg-surface-container rounded-xl p-8 relative overflow-hidden group shadow-sm hover:shadow-md transition-shadow">
-                  <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity"><span className="material-symbols-outlined text-[120px] text-primary">neurology</span></div>
-                  <div className="relative z-10 h-full flex flex-col justify-between">
-                    <div>
-                      <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary-fixed mb-6 text-on-primary-fixed-variant"><span className="material-symbols-outlined">auto_awesome</span></div>
-                      <h3 className="font-headline-md text-[28px] text-on-surface mb-3">Generative AI &amp; LLMs</h3>
-                      <p className="font-body-md text-on-surface-variant max-w-md">Fine-tuning, prompt engineering, and deploying Large Language Models for bespoke enterprise applications.</p>
-                    </div>
-                    <div className="flex gap-2 flex-wrap mt-4">
-                      <span className="px-3 py-1 bg-primary/10 text-primary font-code-sm text-code-sm rounded-DEFAULT">LangChain</span>
-                      <span className="px-3 py-1 bg-primary/10 text-primary font-code-sm text-code-sm rounded-DEFAULT">OpenAI</span>
-                      <span className="px-3 py-1 bg-primary/10 text-primary font-code-sm text-code-sm rounded-DEFAULT">HuggingFace</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="md:col-span-4 bg-primary text-on-primary rounded-xl p-8 relative overflow-hidden shadow-md">
-                  <div className="relative z-10 h-full flex flex-col justify-between">
-                    <div>
-                      <span className="material-symbols-outlined text-[32px] mb-4 opacity-80">database</span>
-                      <h3 className="font-headline-md text-[24px] mb-2">RAG Systems</h3>
-                      <p className="font-body-md text-primary-fixed-dim">Retrieval-Augmented Generation architectures connecting LLMs to proprietary data sources for hallucination-free outputs.</p>
-                    </div>
-                    <div className="flex gap-2 flex-wrap mt-4">
-                      <span className="px-3 py-1 bg-on-primary/20 text-on-primary font-code-sm text-code-sm rounded-DEFAULT">Vector DBs</span>
-                      <span className="px-3 py-1 bg-on-primary/20 text-on-primary font-code-sm text-code-sm rounded-DEFAULT">Semantic Search</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="md:col-span-5 bg-surface-container rounded-xl p-8 relative overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-                  <div className="relative z-10 h-full flex flex-col justify-between">
-                    <div>
-                      <span className="material-symbols-outlined text-[32px] text-primary mb-4">settings_suggest</span>
-                      <h3 className="font-headline-md text-[24px] text-on-surface mb-2">MLOps</h3>
-                      <p className="font-body-md text-on-surface-variant">End-to-end lifecycle management: monitoring, CI/CD for models, and infrastructure as code.</p>
-                    </div>
-                    <div className="flex gap-2 flex-wrap mt-4">
-                      <span className="px-3 py-1 bg-primary/10 text-primary font-code-sm text-code-sm rounded-DEFAULT">Docker</span>
-                      <span className="px-3 py-1 bg-primary/10 text-primary font-code-sm text-code-sm rounded-DEFAULT">Kubernetes</span>
-                      <span className="px-3 py-1 bg-primary/10 text-primary font-code-sm text-code-sm rounded-DEFAULT">MLflow</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="md:col-span-7 bg-surface-container-highest rounded-xl p-8 relative overflow-hidden shadow-sm hover:shadow-md transition-shadow flex">
-                  <div className="w-1/2 flex flex-col justify-between z-10">
-                    <div>
-                      <span className="material-symbols-outlined text-[32px] text-primary mb-4">code_blocks</span>
-                      <h3 className="font-headline-md text-[24px] text-on-surface mb-2">Software Engineering</h3>
-                      <p className="font-body-md text-on-surface-variant">Building robust APIs, microservices, and user interfaces to wrap AI capabilities into polished products.</p>
-                    </div>
-                    <div className="flex gap-2 flex-wrap mt-4">
-                      <span className="px-3 py-1 bg-primary/10 text-primary font-code-sm text-code-sm rounded-DEFAULT">Python</span>
-                      <span className="px-3 py-1 bg-primary/10 text-primary font-code-sm text-code-sm rounded-DEFAULT">TypeScript</span>
-                      <span className="px-3 py-1 bg-primary/10 text-primary font-code-sm text-code-sm rounded-DEFAULT">FastAPI</span>
-                    </div>
-                  </div>
-                  <div className="absolute right-0 bottom-0 top-0 w-1/2">
-                    <img alt="Code editor" className="w-full h-full object-cover mix-blend-overlay opacity-60" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6r_RF-hZ-4f1zwLvPbuyv1eXQ15yp9dqIDfzFWjJMXnDJ0oxj-P0Z-DRyLjwhJwRBpn3ni3yD7Rd32eNbv6ra3ORqKEHb-fZabZkZF5LT3ZG51MXEhjysK5ZP-Lk5dg_WFPXH3gSgUCPM1UvbAxUkUUd2CBmn-YWXOokxDyxhnFP-9DPysy6yebdDR9VM82OtAN_cxZ4UZT2OkNniB5Euf3PjVINEXvu1gQECUvZNqS6Qx1bGtKCJ6w" />
-                  </div>
-                </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {CORE_FOCUS.map(({ icon, title, description }, index) => (
+                  <article key={title} className={`rounded-2xl p-6 md:p-8 relative overflow-hidden border transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(23,51,79,0.16)] ${index === 1 ? 'bg-gradient-to-br from-primary to-[#17334f] text-on-primary border-primary' : index === 3 ? 'bg-[#90b4c6] border-primary/10' : 'bg-surface-white border-primary/10'}`}>
+                    <Icon name={icon} className={`w-9 h-9 mb-6 ${index === 1 ? 'text-primary-fixed-dim' : 'text-primary'}`} />
+                    <h3 className="font-headline-md text-[28px] mb-3">{title}</h3>
+                    <p className={`font-body-md ${index === 1 ? 'text-primary-fixed-dim' : 'text-on-surface-variant'}`}>{description}</p>
+                  </article>
+                ))}
               </div>
             </div>
           </section>
 
-          {/* ═══════════ WORK ═══════════ */}
-          <section id="work" className="py-section-gap bg-surface-container-lowest">
-            <div className="max-w-container-max mx-auto px-margin-base">
-              <div className="flex flex-col md:flex-row md:items-end justify-between mb-gutter gap-4">
-                <div>
-                  <span className="font-label-caps text-label-caps text-outline uppercase tracking-widest block mb-4">[03] Portfolio</span>
-                  <h2 className="font-headline-lg text-headline-lg text-text-main">Selected Works</h2>
+          {/* Work */}
+          <section id="work" className="py-20 md:py-section-gap bg-[#17334f] relative overflow-hidden">
+            <div className="absolute -top-40 -right-32 w-[520px] h-[520px] bg-primary/30 rounded-full blur-[120px] pointer-events-none"></div>
+            <div className="absolute -bottom-56 -left-32 w-[520px] h-[520px] bg-[#90b4c6]/25 rounded-full blur-[140px] pointer-events-none"></div>
+            <div className="max-w-container-max mx-auto px-margin-base relative z-10">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-gutter items-center mb-12 md:mb-16">
+                <div className="lg:col-span-5">
+                  <span className="font-label-caps text-label-caps text-primary-fixed-dim uppercase tracking-widest block mb-4">[03] Work</span>
+                  <h2 className="font-headline-lg text-[36px] leading-tight md:text-headline-lg text-white mb-5">Selected Work</h2>
+                  <p className="font-body-lg text-body-lg text-[#e9eff2]">A curated collection of AI systems, machine learning projects, technical prototypes, and applied solution studies.</p>
+                  <p className="font-body-md text-[#90b4c6] mt-4">Each case study emphasizes technical reasoning and measurable outcomes—not technology stacks alone.</p>
                 </div>
-                <a className="inline-flex items-center gap-2 text-primary font-label-caps text-label-caps hover:text-on-primary-fixed-variant transition-colors group cursor-pointer">
-                  View All Projects <span className="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
-                </a>
+                <figure className="lg:col-span-7 relative isolate rounded-[2rem] p-3 sm:p-5 bg-gradient-to-br from-white/15 to-primary/5 border border-white/15 shadow-[0_35px_90px_rgba(0,0,0,0.30)]">
+                  <div className="absolute inset-[12%] -z-10 rounded-full bg-primary/50 blur-3xl"></div>
+                  <img className="block w-full h-auto rounded-[1.25rem]" src="/images/selected-work-v2.png" alt="Abstract visualization of an applied AI system connecting data pipelines, analytics, and model architecture" loading="lazy" decoding="async" />
+                </figure>
               </div>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-element-gap">
-                <article className="group cursor-pointer">
-                  <div className="w-full h-[400px] overflow-hidden rounded-xl bg-surface-container mb-6 relative shadow-md">
-                    <img alt="Dashboard interface" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_BY8DqKEz0k3z67jS3s7Vi1vKi4c4M37nnXuj1f5GayJfIV1c4O2qTtdJ8mE6tt2cnKBtJu9C3t-fAFcKOu6BAaCBo5wF8lpn5Ieo-ghZK1e3msNh3ugQeKsG5vSlGkPHSwzq13pX6iyOwHNxFzuTCcQI_0TsIqlXeEP8SrH7bg9aVGmpTV36MHaPaqW1YkqNyml_J9Joc06IwMmtTtWEtimfxqe8p2D70lFKiH2u6NobrYdBU5R0nA" />
-                    <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/10 transition-colors duration-300"></div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+                <div className="lg:col-span-8 bg-white/[0.07] backdrop-blur-xl border border-white/10 rounded-2xl p-6 md:p-8 shadow-[0_24px_70px_rgba(0,0,0,0.20)]">
+                  <h3 className="font-headline-md text-[28px] text-white mb-7">Case Study Framework</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                    {CASE_STUDY_FRAMEWORK.map(([title, description], index) => (
+                      <div key={title} className="flex gap-4">
+                        <span className="font-code-sm text-code-sm text-primary-fixed-dim mt-1">{String(index + 1).padStart(2, '0')}</span>
+                        <div>
+                          <h4 className="font-headline-md text-[18px] font-semibold text-white mb-1">{title}</h4>
+                          <p className="font-body-md text-[#90b4c6]">{description}</p>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <div className="flex flex-col gap-2">
-                    <div className="flex gap-2 mb-2">
-                      <span className="font-code-sm text-code-sm text-outline">RAG</span>
-                      <span className="font-code-sm text-code-sm text-outline">•</span>
-                      <span className="font-code-sm text-code-sm text-outline">Enterprise AI</span>
-                    </div>
-                    <h3 className="font-headline-md text-[28px] text-text-main group-hover:text-primary transition-colors">Cognitive Search Portal</h3>
-                    <p className="font-body-md text-on-surface-variant">An internal knowledge discovery engine indexing 50,000+ technical documents using advanced chunking and semantic search.</p>
+                </div>
+                <aside className="lg:col-span-4 bg-gradient-to-br from-[#3f6783] via-[#3f6783] to-[#17334f] text-on-primary rounded-2xl p-6 md:p-8 shadow-[0_24px_70px_rgba(23,51,79,0.32)] border border-primary-fixed-dim/20">
+                  <h3 className="font-headline-md text-[28px] mb-6">Areas of Work</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {WORK_AREAS.map((area) => (
+                      <span key={area} className="px-3 py-2 bg-on-primary/10 border border-on-primary/20 font-code-sm text-code-sm rounded-md">{area}</span>
+                    ))}
                   </div>
-                </article>
-                <article className="group cursor-pointer lg:mt-16">
-                  <div className="w-full h-[400px] overflow-hidden rounded-xl bg-surface-container mb-6 relative shadow-md">
-                    <img alt="Data network" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD8oAsGdcOlbKIJPALNeoUpli73XhFpNzdr25cNpZ4lPDFHcLMEa1_ATMRWCiiaLoFiL2Fn7Ee8yShi_A8ZoMuSB_062_CndgPtOa334a2zbylf5GT_5LVCTY9dKF7UlJZ7zh73sPkMhTfWlO8cD94Q8fcBCiWAhpLwdVCpGn4GThP8Mqw5YvdtE_HpQRX98wzU3xwtsL0UWIgpSiKwIH40PKo_L4M64AWifuEhy8W9P_M-M-i8IFx6fQ" />
-                    <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/10 transition-colors duration-300"></div>
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <div className="flex gap-2 mb-2">
-                      <span className="font-code-sm text-code-sm text-outline">MLOps</span>
-                      <span className="font-code-sm text-code-sm text-outline">•</span>
-                      <span className="font-code-sm text-code-sm text-outline">Architecture</span>
-                    </div>
-                    <h3 className="font-headline-md text-[28px] text-text-main group-hover:text-primary transition-colors">Model Deployment Pipeline</h3>
-                    <p className="font-body-md text-on-surface-variant">Automated CI/CD infrastructure reducing model time-to-production from weeks to hours with comprehensive drift monitoring.</p>
-                  </div>
-                </article>
+                  <a className="inline-flex items-center gap-2 mt-8 text-primary-fixed-dim font-label-caps text-label-caps hover:text-on-primary transition-colors group" href="https://github.com/Auraja?tab=repositories" target="_blank" rel="noreferrer">
+                    Explore Case Studies <Icon name="arrow_forward" className="w-[18px] h-[18px] group-hover:translate-x-1 transition-transform" />
+                  </a>
+                </aside>
               </div>
             </div>
           </section>
 
-          {/* ═══════════ RESEARCH ═══════════ */}
-          <section id="research" className="py-section-gap bg-background relative overflow-hidden">
+          {/* Research */}
+          <section id="research" className="py-20 md:py-section-gap bg-gradient-to-b from-[#90b4c6] via-[#e9eff2] to-[#90b4c6] relative overflow-hidden">
             <div className="absolute inset-0 pointer-events-none opacity-20">
               <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
                 <defs><pattern id="gridPattern" height="40" patternUnits="userSpaceOnUse" width="40"><path className="text-primary-fixed" d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" strokeWidth="0.5" /></pattern></defs>
@@ -444,150 +507,104 @@ function App() {
               </svg>
             </div>
             <div className="max-w-container-max mx-auto px-margin-base relative z-10 w-full">
-              <div className="flex flex-col md:flex-row gap-element-gap justify-between items-start mb-gutter">
-                <div className="flex flex-col gap-4 max-w-2xl">
-                  <div className="flex items-center gap-3 bg-secondary-fixed/50 w-fit px-4 py-2 rounded-full backdrop-blur-sm shadow-sm">
-                    <span className="relative flex h-3 w-3">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
-                    </span>
-                    <span className="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Lab Status: Active</span>
-                  </div>
-                  <span className="font-label-caps text-label-caps text-outline uppercase tracking-widest">[04] Research</span>
-                  <h2 className="font-headline-xl text-headline-xl text-on-background">Emerging Intelligence</h2>
-                  <p className="font-body-lg text-body-lg text-on-surface-variant max-w-xl">Experimental environment for advanced computational models. Investigating autonomous systems, retrieval architectures, and framework governance.</p>
-                </div>
-                <div className="bg-surface-white rounded-xl shadow-md p-6 min-w-[280px] flex flex-col gap-4 relative overflow-hidden group">
-                  <div className="absolute -right-12 -top-12 w-32 h-32 bg-primary/5 rounded-full blur-xl group-hover:bg-primary/10 transition-colors duration-500"></div>
-                  <h3 className="font-label-caps text-label-caps text-on-surface-variant uppercase border-b border-border-subtle pb-2">Active Protocols</h3>
-                  <div className="flex flex-col gap-3">
-                    {[{ code: 'SYS.01', pct: '75%', w: 'w-3/4', color: 'primary' }, { code: 'RAG.04', pct: '100%', w: 'w-full', color: 'primary' }, { code: 'GOV.02', pct: '33%', w: 'w-1/3', color: 'tertiary' }].map(({ code, pct, w, color }) => (
-                      <div key={code} className="flex justify-between items-center">
-                        <span className="font-code-sm text-code-sm text-on-surface">{code}</span>
-                        <div className="flex items-center gap-2">
-                          <div className="h-1 w-16 bg-surface-container-high rounded-full overflow-hidden"><div className={`h-full bg-${color} ${w}`}></div></div>
-                          <span className={`font-code-sm text-code-sm text-${color}`}>{pct}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-gutter items-center mb-12 md:mb-16">
+                <figure className="lg:col-span-7 relative isolate order-2 lg:order-1 rounded-[2rem] p-3 sm:p-5 bg-white/45 border border-white/70 shadow-[0_30px_80px_rgba(0,83,119,0.16)] backdrop-blur-sm">
+                  <div className="absolute inset-[12%] -z-10 rounded-full bg-primary-fixed/50 blur-3xl"></div>
+                  <img className="block w-full h-auto rounded-[1.25rem] mix-blend-multiply" src="/images/research-experiments-v2.png" alt="Abstract scientific visualization of neural networks, retrieval paths, AI agents, and model evaluation" loading="lazy" decoding="async" />
+                </figure>
+                <div className="lg:col-span-5 order-1 lg:order-2">
+                  <span className="font-label-caps text-label-caps text-outline uppercase tracking-widest block mb-4">[04] Research</span>
+                  <h2 className="font-headline-lg text-[36px] leading-tight md:text-headline-lg text-on-background mb-5">Research &amp; Experiments</h2>
+                  <p className="font-body-lg text-body-lg text-on-surface-variant">A technical space for documenting experiments, research projects, architectural explorations, and emerging AI technologies.</p>
+                  <p className="font-body-md text-on-surface-variant mt-4">The focus is on understanding model behavior, system trade-offs, architectural choices, and practical implementation considerations.</p>
                 </div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter">
-                <article className="md:col-span-8 bg-surface-white rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 p-gutter flex flex-col gap-6 relative overflow-hidden group">
-                  <div className="absolute inset-0 bg-gradient-to-br from-transparent via-primary-fixed/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
-                  <header className="flex justify-between items-start">
-                    <div className="flex flex-col gap-2">
-                      <span className="font-code-sm text-code-sm text-primary bg-primary/10 px-3 py-1 rounded-md w-fit">EXP.01</span>
-                      <h3 className="font-headline-lg text-headline-lg text-on-surface">Autonomous AI Agents</h3>
-                    </div>
-                    <button className="w-12 h-12 rounded-full border border-border-subtle flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-primary transition-all"><span className="material-symbols-outlined group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform">arrow_outward</span></button>
-                  </header>
-                  <div className="flex-1 min-h-[200px] w-full rounded-lg bg-surface-container-low p-4 flex flex-col justify-end relative">
-                    <svg className="absolute inset-0 w-full h-full opacity-60" preserveAspectRatio="none" viewBox="0 0 100 100">
-                      <path className="text-primary/40" d="M0,80 Q25,20 50,60 T100,30" fill="none" stroke="currentColor" strokeDasharray="4 2" strokeWidth="2" />
-                      <path className="text-tertiary/50" d="M0,90 Q30,40 60,70 T100,50" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                      <circle className="fill-primary" cx="25" cy="40" r="3" /><circle className="fill-tertiary" cx="50" cy="60" r="2" /><circle className="fill-primary" cx="75" cy="45" r="4" />
-                    </svg>
-                    <div className="relative z-10 flex gap-4 mt-auto">
-                      <div className="bg-surface-white/80 backdrop-blur-md px-3 py-2 rounded-md border border-border-subtle shadow-sm flex flex-col">
-                        <span className="font-label-caps text-[10px] text-on-surface-variant">Task Success Rate</span>
-                        <span className="font-code-sm text-code-sm text-on-surface">94.2%</span>
-                      </div>
-                      <div className="bg-surface-white/80 backdrop-blur-md px-3 py-2 rounded-md border border-border-subtle shadow-sm flex flex-col">
-                        <span className="font-label-caps text-[10px] text-on-surface-variant">Avg Iterations</span>
-                        <span className="font-code-sm text-code-sm text-on-surface">3.4</span>
-                      </div>
-                    </div>
-                  </div>
-                  <p className="font-body-md text-on-surface-variant">Multi-agent collaboration frameworks focusing on complex task decomposition and self-reflection loops. Evaluating the efficiency of hierarchical agent structures in software engineering tasks.</p>
-                </article>
-                <article className="md:col-span-4 bg-surface-white rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 p-gutter flex flex-col gap-6 group">
-                  <header className="flex flex-col gap-2">
-                    <span className="font-code-sm text-code-sm text-tertiary bg-tertiary/10 px-3 py-1 rounded-md w-fit">EXP.02</span>
-                    <h3 className="font-headline-md text-headline-md text-on-surface">RAG Optimization</h3>
-                  </header>
-                  <p className="font-body-md text-on-surface-variant flex-1">Enhancing context retrieval through hybrid search, semantic reranking, and dynamic chunking strategies to minimize hallucination in domain-specific QA systems.</p>
-                  <div className="w-full h-48 bg-surface-container-low rounded-lg p-4 flex items-center justify-center relative">
-                    <div className="w-32 h-32 relative">
-                      <div className="absolute inset-0 border-2 border-primary/20 rounded-full animate-[spin_4s_linear_infinite]"></div>
-                      <div className="absolute inset-2 border border-tertiary/30 rounded-full animate-[spin_3s_linear_infinite_reverse]"></div>
-                      <div className="absolute inset-6 border border-primary/40 rounded-full animate-[spin_2s_linear_infinite]"></div>
-                      <div className="absolute inset-0 flex items-center justify-center"><span className="material-symbols-outlined text-primary text-3xl">database</span></div>
-                    </div>
-                  </div>
-                  <a className="font-label-caps text-label-caps text-primary flex items-center gap-2 group-hover:text-on-primary-fixed-variant transition-colors w-fit cursor-pointer">VIEW METHODOLOGY <span className="material-symbols-outlined text-[16px]">arrow_forward</span></a>
-                </article>
-                <article className="md:col-span-12 bg-surface-container rounded-xl shadow-sm p-gutter flex flex-col md:flex-row gap-gutter group relative overflow-hidden">
-                  <div className="absolute left-0 top-0 w-2 h-full bg-secondary-fixed"></div>
-                  <div className="flex-1 flex flex-col justify-center gap-4 pl-4">
-                    <span className="font-code-sm text-code-sm text-on-secondary-fixed-variant bg-secondary-fixed/50 px-3 py-1 rounded-md w-fit">EXP.03</span>
-                    <h3 className="font-headline-md text-headline-md text-on-surface">AI Governance &amp; Safety Alignment</h3>
-                    <p className="font-body-md text-on-surface-variant max-w-lg">Implementing constitutional AI frameworks and automated red-teaming pipelines to ensure outputs align with predefined ethical and operational boundaries before production deployment.</p>
-                  </div>
-                  <div className="flex-1 flex items-center justify-center p-4">
-                    <div className="w-full max-w-sm flex flex-col gap-3">
-                      <div className="flex justify-between font-label-caps text-label-caps text-on-surface"><span>Safety Checks Passed</span><span>99.9%</span></div>
-                      <div className="h-2 w-full bg-surface-white rounded-full overflow-hidden shadow-inner"><div className="h-full bg-secondary-fixed-dim" style={{ width: '99.9%' }}></div></div>
-                      <div className="flex justify-between font-label-caps text-label-caps text-on-surface mt-4"><span>Alignment Score</span><span>0.92</span></div>
-                      <div className="h-2 w-full bg-surface-white rounded-full overflow-hidden shadow-inner"><div className="h-full bg-secondary-fixed-dim" style={{ width: '92%' }}></div></div>
-                    </div>
-                  </div>
-                </article>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {RESEARCH_AREAS.map(({ icon, title, description }, index) => (
+                  <article key={title} className={`rounded-2xl border p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(23,51,79,0.18)] ${index === 0 || index === 4 ? 'bg-[#17334f] border-white/10' : 'bg-[#e9eff2]/80 backdrop-blur-sm border-white'}`}>
+                    <Icon name={icon} className={`w-8 h-8 mb-5 ${index === 0 || index === 4 ? 'text-primary-fixed-dim' : 'text-primary'}`} />
+                    <h3 className={`font-headline-md text-[23px] mb-3 ${index === 0 || index === 4 ? 'text-white' : 'text-on-surface'}`}>{title}</h3>
+                    <p className={`font-body-md ${index === 0 || index === 4 ? 'text-[#90b4c6]' : 'text-on-surface-variant'}`}>{description}</p>
+                  </article>
+                ))}
               </div>
+              <a className="inline-flex items-center gap-2 mt-10 text-primary font-label-caps text-label-caps hover:text-on-primary-fixed-variant transition-colors group" href="https://github.com/Auraja?tab=repositories" target="_blank" rel="noreferrer">
+                Explore Research <Icon name="arrow_forward" className="w-[18px] h-[18px] group-hover:translate-x-1 transition-transform" />
+              </a>
             </div>
           </section>
 
-          {/* ═══════════ CONTACT ═══════════ */}
-          <section id="contact" className="py-section-gap bg-surface-container-lowest">
+          {/* Contact */}
+          <section id="contact" className="py-20 md:py-section-gap bg-gradient-to-br from-[#e9eff2] via-[#e9eff2] to-[#90b4c6]">
             <div className="max-w-container-max mx-auto px-margin-base">
               <div className="grid grid-cols-12 gap-gutter">
-                <div className="col-span-12 lg:col-span-5 flex flex-col gap-6">
+                <div className="col-span-12 lg:col-span-5 flex flex-col gap-5">
                   <span className="font-label-caps text-label-caps text-outline uppercase tracking-widest">[05] Contact</span>
-                  <h2 className="font-headline-lg text-headline-lg text-text-main">Let's Build Something Intelligent</h2>
-                  <p className="font-body-lg text-body-lg text-on-surface-variant">Whether you're exploring Generative AI integration, need a scalable ML pipeline, or want to discuss AI training — I'd love to hear from you.</p>
-                  <div className="flex flex-col gap-6 mt-4">
-                    {[
-                      { icon: 'mail', title: 'Email', value: 'derajat03@gmail.com', href: 'mailto:derajat03@gmail.com' },
-                      { icon: 'link', title: 'LinkedIn', value: 'Derajat Salim Wibowo', href: 'https://www.linkedin.com/in/derajat-salim-wibowo/' },
-                      { icon: 'code', title: 'GitHub', value: 'Auraja (DerajatSW)', href: 'https://github.com/Auraja' },
-                    ].map(({ icon, title, value, href }) => (
-                      <div key={title} className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed-variant shrink-0"><span className="material-symbols-outlined">{icon}</span></div>
-                        <div>
-                          <span className="font-label-caps text-label-caps text-on-surface-variant block mb-1">{title}</span>
-                          <a className="font-body-md text-primary hover:text-on-primary-fixed-variant transition-colors" href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noreferrer' : undefined}>{value}</a>
-                        </div>
-                      </div>
-                    ))}
+                  <h2 className="font-headline-lg text-[36px] leading-tight md:text-headline-lg text-text-main">Open to selected collaborations</h2>
+                  <p className="font-body-lg text-body-lg text-on-surface-variant">Available for selected collaborations in AI engineering, solution architecture, applied research, consulting, professional training, and technical workshops.</p>
+                  <div className="flex flex-wrap gap-3 mt-5">
+                    <a className="px-6 py-3 bg-primary text-on-primary font-label-caps text-label-caps rounded-DEFAULT hover:bg-on-primary-fixed-variant transition-colors inline-flex items-center gap-2" href="mailto:derajat03@gmail.com">
+                      Get in Touch <Icon name="arrow_forward" className="w-[18px] h-[18px]" />
+                    </a>
+                    <a className="px-5 py-3 border border-border-subtle text-primary font-label-caps text-label-caps rounded-DEFAULT hover:bg-primary-fixed transition-colors" href="https://www.linkedin.com/in/derajat-salim-wibowo/" target="_blank" rel="noreferrer">LinkedIn</a>
+                    <a className="px-5 py-3 border border-border-subtle text-primary font-label-caps text-label-caps rounded-DEFAULT hover:bg-primary-fixed transition-colors" href="https://github.com/Auraja" target="_blank" rel="noreferrer">GitHub</a>
+                    <a className="px-5 py-3 border border-border-subtle text-primary font-label-caps text-label-caps rounded-DEFAULT hover:bg-primary-fixed transition-colors" href="mailto:derajat03@gmail.com">Email</a>
                   </div>
                 </div>
                 <div className="col-span-12 lg:col-span-6 lg:col-start-7">
-                  <form className="bg-surface-white rounded-xl shadow-md p-8 flex flex-col gap-6" onSubmit={(e) => e.preventDefault()}>
-                    <div className="flex flex-col gap-2">
-                      <label className="font-label-caps text-label-caps text-on-surface-variant uppercase" htmlFor="name">Name</label>
-                      <input className="w-full px-4 py-3 bg-surface-container-low rounded-lg border border-border-subtle text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all" id="name" placeholder="Your name" type="text" />
+                  <div className="bg-[#17334f] rounded-2xl shadow-[0_30px_80px_rgba(23,51,79,0.30)] p-6 md:p-8 border border-white/10">
+                    <h3 className="font-headline-md text-[28px] text-white mb-6">Areas of Collaboration</h3>
+                    <div className="flex flex-col gap-5">
+                      {COLLABORATION_AREAS.map(([title, description]) => (
+                        <div key={title} className="border-b border-white/10 pb-5 last:border-0 last:pb-0">
+                          <h4 className="font-headline-md text-[18px] font-semibold text-white mb-1">{title}</h4>
+                          <p className="font-body-md text-[#90b4c6]">{description}</p>
+                        </div>
+                      ))}
                     </div>
-                    <div className="flex flex-col gap-2">
-                      <label className="font-label-caps text-label-caps text-on-surface-variant uppercase" htmlFor="email">Email</label>
-                      <input className="w-full px-4 py-3 bg-surface-container-low rounded-lg border border-border-subtle text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all" id="email" placeholder="your@email.com" type="email" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-10 md:mt-16 bg-[#17334f] rounded-[2rem] overflow-hidden border border-white/10 shadow-[0_35px_90px_rgba(23,51,79,0.28)]">
+                <div className="grid grid-cols-1 lg:grid-cols-12">
+                  <div className="lg:col-span-5 p-7 sm:p-10 lg:p-12 flex flex-col justify-between gap-10 bg-gradient-to-br from-[#17334f] to-[#3f6783]">
+                    <div>
+                      <span className="font-label-caps text-label-caps text-[#90b4c6] uppercase tracking-widest block mb-4">Direct Inquiry</span>
+                      <h3 className="font-headline-lg text-[34px] leading-tight md:text-[42px] text-[#e9eff2] mb-5">Send a message</h3>
+                      <p className="font-body-md text-[#e9eff2]/80 max-w-md">Share a brief overview of your project, research idea, consulting need, or training requirement.</p>
                     </div>
-                    <div className="flex flex-col gap-2">
-                      <label className="font-label-caps text-label-caps text-on-surface-variant uppercase" htmlFor="subject">Subject</label>
-                      <select className="w-full px-4 py-3 bg-surface-container-low rounded-lg border border-border-subtle text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all" id="subject">
-                        <option>AI Consulting</option>
-                        <option>Training &amp; Workshop</option>
-                        <option>Research Collaboration</option>
-                        <option>General Inquiry</option>
-                      </select>
+                    <div className="flex items-center gap-3 text-[#90b4c6]">
+                      <span className="w-10 h-[1px] bg-[#90b4c6]"></span>
+                      <a className="font-body-md hover:text-[#e9eff2] transition-colors" href="mailto:derajat03@gmail.com">derajat03@gmail.com</a>
                     </div>
-                    <div className="flex flex-col gap-2">
-                      <label className="font-label-caps text-label-caps text-on-surface-variant uppercase" htmlFor="message">Message</label>
-                      <textarea className="w-full px-4 py-3 bg-surface-container-low rounded-lg border border-border-subtle text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all resize-none" id="message" placeholder="Tell me about your project..." rows={5}></textarea>
+                  </div>
+
+                  <form className="lg:col-span-7 bg-[#e9eff2] p-7 sm:p-10 lg:p-12" onSubmit={handleContactSubmit}>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <label className="flex flex-col gap-2 text-[#17334f]">
+                        <span className="font-label-caps text-label-caps uppercase tracking-wider">Name</span>
+                        <input className="w-full min-h-12 rounded-xl border border-[#90b4c6] bg-white/45 px-4 py-3 text-[#17334f] placeholder:text-[#3f6783]/60 outline-none transition focus:border-[#3f6783] focus:ring-2 focus:ring-[#90b4c6]/40" name="name" type="text" autoComplete="name" placeholder="Your name" required />
+                      </label>
+                      <label className="flex flex-col gap-2 text-[#17334f]">
+                        <span className="font-label-caps text-label-caps uppercase tracking-wider">Email</span>
+                        <input className="w-full min-h-12 rounded-xl border border-[#90b4c6] bg-white/45 px-4 py-3 text-[#17334f] placeholder:text-[#3f6783]/60 outline-none transition focus:border-[#3f6783] focus:ring-2 focus:ring-[#90b4c6]/40" name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
+                      </label>
+                      <label className="sm:col-span-2 flex flex-col gap-2 text-[#17334f]">
+                        <span className="font-label-caps text-label-caps uppercase tracking-wider">Subject</span>
+                        <input className="w-full min-h-12 rounded-xl border border-[#90b4c6] bg-white/45 px-4 py-3 text-[#17334f] placeholder:text-[#3f6783]/60 outline-none transition focus:border-[#3f6783] focus:ring-2 focus:ring-[#90b4c6]/40" name="subject" type="text" placeholder="What would you like to discuss?" required />
+                      </label>
+                      <label className="sm:col-span-2 flex flex-col gap-2 text-[#17334f]">
+                        <span className="font-label-caps text-label-caps uppercase tracking-wider">Message</span>
+                        <textarea className="w-full min-h-40 resize-y rounded-xl border border-[#90b4c6] bg-white/45 px-4 py-3 text-[#17334f] placeholder:text-[#3f6783]/60 outline-none transition focus:border-[#3f6783] focus:ring-2 focus:ring-[#90b4c6]/40" name="message" placeholder="Tell me about the context, goals, and expected outcomes." required></textarea>
+                      </label>
                     </div>
-                    <button className="w-full px-8 py-4 bg-primary text-on-primary font-label-caps text-label-caps rounded-DEFAULT hover:bg-on-primary-fixed-variant transition-colors inline-flex items-center justify-center gap-2 shadow-md" type="submit">
-                      Send Message <span className="material-symbols-outlined text-[18px]">send</span>
-                    </button>
+                    <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-4">
+                      <button className="w-full sm:w-auto min-h-12 px-7 py-3 bg-[#17334f] text-[#e9eff2] rounded-xl inline-flex items-center justify-center gap-2 font-label-caps text-label-caps uppercase tracking-wider hover:bg-[#3f6783] transition-colors shadow-md" type="submit">
+                        Send Email <Icon name="arrow_forward" className="w-[18px] h-[18px]" />
+                      </button>
+                      <p className="font-body-md text-[14px] text-[#3f6783]">Opens your email app with the message prepared.</p>
+                    </div>
                   </form>
                 </div>
               </div>
@@ -597,14 +614,14 @@ function App() {
         </div>
       </main>
 
-      {/* ─── FOOTER ─── */}
+      {/* Footer */}
       <footer className="w-full bg-on-surface text-on-primary">
         <div className="max-w-container-max mx-auto px-margin-base py-16">
           <div className="grid grid-cols-12 gap-gutter">
             {/* Brand */}
             <div className="col-span-12 md:col-span-4 flex flex-col gap-4">
               <span className="font-headline-md text-headline-md">D.S.W.</span>
-              <p className="font-body-md text-inverse-on-surface/70 max-w-xs">Engineering refined digital experiences through technical precision and minimalist design.</p>
+              <p className="font-body-md text-inverse-on-surface/70 max-w-xs">AI engineering, solution architecture, applied research, and practical AI education.</p>
             </div>
             {/* Quick Links */}
             <div className="col-span-6 md:col-span-2 flex flex-col gap-4">
@@ -628,7 +645,7 @@ function App() {
               <span className="font-label-caps text-label-caps text-inverse-on-surface/50 uppercase">Status</span>
               <div className="flex items-center gap-2">
                 <span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span><span className="relative inline-flex rounded-full h-2 w-2 bg-green-400"></span></span>
-                <span className="font-code-sm text-code-sm text-inverse-on-surface/70">Available for projects</span>
+                <span className="font-code-sm text-code-sm text-inverse-on-surface/70">Open to selected collaborations</span>
               </div>
               <a className="font-body-md text-inverse-primary hover:text-primary-fixed transition-colors" href="mailto:derajat03@gmail.com">derajat03@gmail.com</a>
             </div>
@@ -636,7 +653,7 @@ function App() {
           {/* Divider + Copyright */}
           <div className="mt-12 pt-8 border-t border-inverse-on-surface/10 flex flex-col md:flex-row justify-between gap-4">
             <span className="font-label-caps text-label-caps text-inverse-on-surface/40">© 2026 Derajat Salim Wibowo. All Rights Reserved.</span>
-            <span className="font-label-caps text-label-caps text-inverse-on-surface/40">Built with Precision</span>
+            <span className="font-label-caps text-label-caps text-inverse-on-surface/40">AI Engineer &amp; Solutions Consultant</span>
           </div>
         </div>
       </footer>
