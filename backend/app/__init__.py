@@ -1,0 +1,1 @@
+"""derajat.tech backend application."""

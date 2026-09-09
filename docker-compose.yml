@@ -1,9 +1,82 @@
 services:
-  portfolio:
-    container_name: derajat-tech
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: derajat-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - derajat-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - derajat-data
+    mem_limit: 512m
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: derajat-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      derajat-edge:
+        ipv4_address: 172.30.10.3
+      derajat-data: {}
+    mem_limit: 768m
+
+  web:
     build:
       context: .
       dockerfile: Dockerfile
+    container_name: derajat-web
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8080:80"
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/web-health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      derajat-edge:
+        ipv4_address: 172.30.10.2
+    mem_limit: 128m
+
+volumes:
+  derajat-db-data:
+    name: derajat-db-data
+
+networks:
+  derajat-edge:
+    name: derajat-edge
+    ipam:
+      config:
+        - subnet: 172.30.10.0/24
+  derajat-data:
+    name: derajat-data
+    internal: true

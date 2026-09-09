@@ -1,6 +1,12 @@
 .git
 .gitignore
+.env
+.env.*
+!.env.example
+backend
+models
 portfolio-ai/node_modules
 portfolio-ai/dist
 portfolio-ai/.vite
+portfolio-ai/coverage
 *.log

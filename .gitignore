@@ -1,0 +1,31 @@
+.env
+.env.*
+!.env.example
+
+# Frontend
+portfolio-ai/node_modules/
+portfolio-ai/dist/
+portfolio-ai/coverage/
+
+# Python
+backend/.venv/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/.pytest_cache/
+backend/.ruff_cache/
+backend/*.db
+backend/*.sqlite*
+backend/**/*.db
+backend/**/*.sqlite*
+backend/*.egg-info/
+
+# Models and transient uploads
+models/*
+!models/.gitkeep
+uploads/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
