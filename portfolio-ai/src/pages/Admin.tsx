@@ -152,6 +152,7 @@ const PROJECT_FIELDS: FieldDefinition[] = [
   { name: 'stack', label: 'Technical stack (comma separated)', type: 'tags', full: true },
   { name: 'metrics', label: 'Metrics (JSON object)', type: 'json', full: true },
   { name: 'thumbnail', label: 'Thumbnail', type: 'media' },
+  { name: 'project_url', label: 'Project URL', type: 'url' },
   { name: 'demo_url', label: 'Demo URL', type: 'url' },
   { name: 'github_url', label: 'GitHub URL', type: 'url' },
   { name: 'start_date', label: 'Start date', type: 'date' },

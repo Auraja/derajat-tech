@@ -77,6 +77,7 @@ class Project(UUIDTimestampMixin, Base):
     stack: Mapped[list[str]] = mapped_column(JSON, default=list)
     metrics: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     github_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    project_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     demo_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     thumbnail: Mapped[str | None] = mapped_column(String(500), nullable=True)
     featured: Mapped[bool] = mapped_column(Boolean, default=False, index=True)

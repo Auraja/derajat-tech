@@ -27,6 +27,7 @@ export interface Project {
   challenges?: string;
   deployment?: string;
   demo_url?: string;
+  project_url?: string;
   results?: string;
   impact?: string;
   technologies?: string[] | string;

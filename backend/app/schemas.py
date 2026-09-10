@@ -65,6 +65,7 @@ class ProjectFields(BaseModel):
     github_url: str | None = Field(
         default=None, validation_alias=AliasChoices("github_url", "repository_url")
     )
+    project_url: str | None = None
     demo_url: str | None = None
     thumbnail: str | None = None
     featured: bool = False
@@ -102,6 +103,7 @@ class ProjectUpdate(BaseModel):
     github_url: str | None = Field(
         default=None, validation_alias=AliasChoices("github_url", "repository_url")
     )
+    project_url: str | None = None
     demo_url: str | None = None
     thumbnail: str | None = None
     featured: bool | None = None
