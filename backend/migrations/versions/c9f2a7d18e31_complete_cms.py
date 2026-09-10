@@ -1,7 +1,7 @@
-"""add complete cms entities and fields
+"""Align the existing CMS schema with the final admin contract.
 
 Revision ID: c9f2a7d18e31
-Revises: 8d14da5abe8c
+Revises: c4b8f7e21a90
 """
 
 from collections.abc import Sequence
@@ -10,108 +10,81 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "c9f2a7d18e31"
-down_revision: str | None = "8d14da5abe8c"
+down_revision: str | None = "c4b8f7e21a90"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    op.add_column("projects", sa.Column("description", sa.Text(), nullable=False, server_default=""))
-    op.add_column("projects", sa.Column("role", sa.String(200), nullable=True))
-    op.add_column("projects", sa.Column("start_date", sa.Date(), nullable=True))
-    op.add_column("projects", sa.Column("end_date", sa.Date(), nullable=True))
-    op.add_column("projects", sa.Column("project_url", sa.String(500), nullable=True))
-    op.add_column("experiences", sa.Column("logo", sa.String(500), nullable=True))
-    op.add_column("experiences", sa.Column("employment_type", sa.String(100), nullable=True))
-    op.add_column("experiences", sa.Column("location", sa.String(200), nullable=True))
-    op.add_column("certifications", sa.Column("image", sa.String(500), nullable=True))
     op.add_column(
-        "certifications", sa.Column("description", sa.Text(), nullable=False, server_default="")
+        "services", sa.Column("short_description", sa.String(500), nullable=False, server_default="")
     )
-    op.add_column(
-        "certifications",
-        sa.Column("published", sa.Boolean(), nullable=False, server_default=sa.false()),
-    )
-    op.create_index("ix_certifications_published", "certifications", ["published"])
-    op.add_column(
+    op.add_column("services", sa.Column("cta_label", sa.String(120), nullable=True))
+    op.add_column("services", sa.Column("cta_url", sa.String(500), nullable=True))
+
+    op.add_column("media_assets", sa.Column("alt_text", sa.String(300), nullable=True))
+    op.drop_column("media_assets", "width")
+    op.drop_column("media_assets", "height")
+
+    op.execute("UPDATE contact_messages SET subject='Portfolio inquiry' WHERE subject IS NULL")
+    op.alter_column(
         "contact_messages",
-        sa.Column("subject", sa.String(200), nullable=False, server_default="Portfolio inquiry"),
+        "subject",
+        existing_type=sa.String(250),
+        type_=sa.String(200),
+        nullable=False,
+        server_default="Portfolio inquiry",
     )
-    op.execute(
-        "UPDATE contact_messages SET status='read' "
-        "WHERE status IN ('contacted','in_discussion','closed')"
-    )
-    op.create_table(
-        "services",
-        sa.Column("title", sa.String(200), nullable=False),
-        sa.Column("slug", sa.String(200), nullable=False),
-        sa.Column("short_description", sa.String(500), nullable=False, server_default=""),
-        sa.Column("description", sa.Text(), nullable=False, server_default=""),
-        sa.Column("icon", sa.String(500), nullable=True),
-        sa.Column("cta_label", sa.String(120), nullable=True),
-        sa.Column("cta_url", sa.String(500), nullable=True),
-        sa.Column("published", sa.Boolean(), nullable=False, server_default=sa.false()),
-        sa.Column("display_order", sa.Integer(), nullable=False, server_default="0"),
-        sa.Column("id", sa.Uuid(), primary_key=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
-        sa.UniqueConstraint("slug"),
-    )
-    op.create_index("ix_services_slug", "services", ["slug"], unique=True)
-    op.create_index("ix_services_published", "services", ["published"])
-    op.create_index("ix_services_display_order", "services", ["display_order"])
-    op.create_table(
-        "media_assets",
-        sa.Column("original_name", sa.String(255), nullable=False),
-        sa.Column("filename", sa.String(255), nullable=False, unique=True),
-        sa.Column("url", sa.String(500), nullable=False, unique=True),
-        sa.Column("content_type", sa.String(100), nullable=False),
-        sa.Column("size", sa.Integer(), nullable=False),
-        sa.Column("alt_text", sa.String(300), nullable=True),
-        sa.Column("id", sa.Uuid(), primary_key=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
-    )
-    op.create_table(
-        "site_settings",
-        sa.Column(
-            "site_name", sa.String(200), nullable=False, server_default="Derajat Salim Wibowo"
-        ),
-        sa.Column("logo", sa.String(500), nullable=True),
-        sa.Column("favicon", sa.String(500), nullable=True),
-        sa.Column("profile_image", sa.String(500), nullable=True),
-        sa.Column("hero_eyebrow", sa.String(200), nullable=True),
-        sa.Column("hero_title", sa.String(300), nullable=True),
-        sa.Column("hero_description", sa.Text(), nullable=True),
-        sa.Column("about_title", sa.String(300), nullable=True),
-        sa.Column("about_description", sa.Text(), nullable=True),
-        sa.Column("contact_email", sa.String(320), nullable=True),
-        sa.Column("linkedin_url", sa.String(500), nullable=True),
-        sa.Column("github_url", sa.String(500), nullable=True),
-        sa.Column("resume_url", sa.String(500), nullable=True),
-        sa.Column("cv_url", sa.String(500), nullable=True),
-        sa.Column("default_og_image", sa.String(500), nullable=True),
-        sa.Column("footer_text", sa.String(500), nullable=True),
-        sa.Column("id", sa.Uuid(), primary_key=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
-    )
+
+    op.alter_column("site_settings", "site_title", new_column_name="site_name")
+    op.add_column("site_settings", sa.Column("logo", sa.String(500), nullable=True))
+    op.add_column("site_settings", sa.Column("favicon", sa.String(500), nullable=True))
+    op.add_column("site_settings", sa.Column("profile_image", sa.String(500), nullable=True))
+    op.add_column("site_settings", sa.Column("hero_eyebrow", sa.String(200), nullable=True))
+    op.add_column("site_settings", sa.Column("about_title", sa.String(300), nullable=True))
+    op.add_column("site_settings", sa.Column("about_description", sa.Text(), nullable=True))
+    op.add_column("site_settings", sa.Column("resume_url", sa.String(500), nullable=True))
+    op.add_column("site_settings", sa.Column("cv_url", sa.String(500), nullable=True))
+    op.add_column("site_settings", sa.Column("default_og_image", sa.String(500), nullable=True))
+    op.add_column("site_settings", sa.Column("footer_text", sa.String(500), nullable=True))
+    op.drop_constraint("site_settings_key_key", "site_settings", type_="unique")
+    op.drop_column("site_settings", "key")
+    op.drop_column("site_settings", "availability_text")
 
 
 def downgrade() -> None:
-    op.drop_table("site_settings")
-    op.drop_table("media_assets")
-    op.drop_table("services")
-    op.drop_column("contact_messages", "subject")
-    op.drop_index("ix_certifications_published", table_name="certifications")
-    op.drop_column("certifications", "published")
-    op.drop_column("certifications", "description")
-    op.drop_column("certifications", "image")
-    op.drop_column("experiences", "location")
-    op.drop_column("experiences", "employment_type")
-    op.drop_column("experiences", "logo")
-    op.drop_column("projects", "project_url")
-    op.drop_column("projects", "end_date")
-    op.drop_column("projects", "start_date")
-    op.drop_column("projects", "role")
-    op.drop_column("projects", "description")
+    op.add_column(
+        "site_settings", sa.Column("availability_text", sa.String(250), nullable=False, server_default="")
+    )
+    op.add_column(
+        "site_settings", sa.Column("key", sa.String(100), nullable=False, server_default="default")
+    )
+    op.create_unique_constraint("site_settings_key_key", "site_settings", ["key"])
+    op.drop_column("site_settings", "footer_text")
+    op.drop_column("site_settings", "default_og_image")
+    op.drop_column("site_settings", "cv_url")
+    op.drop_column("site_settings", "resume_url")
+    op.drop_column("site_settings", "about_description")
+    op.drop_column("site_settings", "about_title")
+    op.drop_column("site_settings", "hero_eyebrow")
+    op.drop_column("site_settings", "profile_image")
+    op.drop_column("site_settings", "favicon")
+    op.drop_column("site_settings", "logo")
+    op.alter_column("site_settings", "site_name", new_column_name="site_title")
+
+    op.alter_column(
+        "contact_messages",
+        "subject",
+        existing_type=sa.String(200),
+        type_=sa.String(250),
+        nullable=True,
+        server_default=None,
+    )
+
+    op.add_column("media_assets", sa.Column("height", sa.Integer(), nullable=False, server_default="0"))
+    op.add_column("media_assets", sa.Column("width", sa.Integer(), nullable=False, server_default="0"))
+    op.drop_column("media_assets", "alt_text")
+
+    op.drop_column("services", "cta_url")
+    op.drop_column("services", "cta_label")
+    op.drop_column("services", "short_description")
