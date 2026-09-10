@@ -39,6 +39,7 @@ export const fallbackProjects: Project[] = [
 export const fallbackHome: HomeContent = {
   projects: fallbackProjects,
   featured_projects: fallbackProjects.filter((project) => project.featured),
+  services: [],
   experiences: [
     {
       id: 'exp-1',
@@ -68,6 +69,8 @@ export const fallbackHome: HomeContent = {
     { id: 'c1', name: 'Applied AI Engineering', issuer: 'Professional practice', issued_at: 'Ongoing' },
     { id: 'c2', name: 'Machine Learning & Data Science', issuer: 'Continuous professional development', issued_at: 'Ongoing' },
   ],
+  credentials: [],
+  site_settings: null,
   articles: [
     { id: 'a1', slug: 'evaluating-practical-rag-systems', title: 'Evaluating Practical RAG Systems', excerpt: 'A field guide to retrieval quality, grounded generation, and useful evaluation signals.', published_at: '2026-01-15' },
     { id: 'a2', slug: 'designing-responsible-ai-demos', title: 'Designing Responsible AI Demos', excerpt: 'How to communicate model limits, confidence, and demo-mode behavior clearly.', published_at: '2025-11-08' },

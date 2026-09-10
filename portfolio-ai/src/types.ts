@@ -54,6 +54,9 @@ export interface Experience {
   end_date?: string;
   period?: string;
   description?: string;
+  logo?: string;
+  employment_type?: string;
+  location?: string;
   highlights?: string[] | string;
   sort_order?: number;
   [key: string]: unknown;
@@ -79,6 +82,9 @@ export interface Certification {
   issue_date?: string;
   issued_at?: string;
   credential_url?: string;
+  image?: string;
+  description?: string;
+  published?: boolean;
   sort_order?: number;
   [key: string]: unknown;
 }
@@ -117,8 +123,11 @@ export interface HomeContent {
   projects: Project[];
   featured_projects: Project[];
   experiences: Experience[];
+  services: Array<{ id?: Id; title: string; slug: string; description?: string; icon?: string }>;
   skills: Skill[];
   certifications: Certification[];
+  credentials: Certification[];
+  site_settings?: Record<string, unknown> | null;
   articles: Article[];
 }
 
@@ -134,6 +143,7 @@ export interface MessageRecord {
   id: Id;
   name?: string;
   email?: string;
+  subject?: string;
   company?: string;
   project_type?: string;
   budget_range?: string;

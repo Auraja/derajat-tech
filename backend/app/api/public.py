@@ -3,11 +3,31 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, status
+from fastapi.responses import FileResponse
 from sqlalchemy import select
 
 from app.api.dependencies import DbSession
-from app.models import Article, Certification, DemoModel, Experience, Project, Skill
-from app.schemas import ArticleResponse, DemoResponse, ProjectResponse
+from app.core.config import get_settings
+from app.models import (
+    Article,
+    Certification,
+    DemoModel,
+    Experience,
+    MediaAsset,
+    Project,
+    Service,
+    SiteSetting,
+    Skill,
+)
+from app.schemas import (
+    ArticleResponse,
+    CertificationResponse,
+    DemoResponse,
+    ExperienceResponse,
+    ProjectResponse,
+    ServiceResponse,
+    SiteSettingsResponse,
+)
 
 router = APIRouter(tags=["public"])
 
@@ -19,6 +39,43 @@ def _ordered_query(model: Any):  # type: ignore[no-untyped-def]
 @router.get("/projects", response_model=list[ProjectResponse])
 def projects(db: DbSession) -> list[Project]:
     return list(db.scalars(_ordered_query(Project).where(Project.published.is_(True))))
+
+
+@router.get("/work", response_model=list[ProjectResponse])
+def work(db: DbSession) -> list[Project]:
+    return projects(db)
+
+
+@router.get("/experiences", response_model=list[ExperienceResponse])
+def experiences(db: DbSession) -> list[Experience]:
+    return list(db.scalars(_ordered_query(Experience)))
+
+
+@router.get("/services", response_model=list[ServiceResponse])
+def services(db: DbSession) -> list[Service]:
+    return list(db.scalars(_ordered_query(Service).where(Service.published.is_(True))))
+
+
+@router.get("/credentials", response_model=list[CertificationResponse])
+def credentials(db: DbSession) -> list[Certification]:
+    return list(db.scalars(_ordered_query(Certification).where(Certification.published.is_(True))))
+
+
+@router.get("/site-settings", response_model=SiteSettingsResponse | None)
+def site_settings(db: DbSession) -> SiteSetting | None:
+    return db.scalar(select(SiteSetting).where(SiteSetting.key == "site"))
+
+
+@router.get("/media/{filename}")
+def media(filename: str, db: DbSession) -> FileResponse:
+    asset = db.scalar(select(MediaAsset).where(MediaAsset.filename == filename))
+    if asset is None or filename != asset.filename or "/" in filename or "\\" in filename:
+        raise HTTPException(status_code=404, detail="Media not found")
+    root = get_settings().MEDIA_ROOT.resolve()
+    path = (root / filename).resolve()
+    if path.parent != root or not path.is_file():
+        raise HTTPException(status_code=404, detail="Media not found")
+    return FileResponse(path, media_type=asset.content_type, filename=asset.original_name)
 
 
 @router.get("/projects/{slug}", response_model=ProjectResponse)
@@ -67,8 +124,15 @@ def home(db: DbSession) -> dict[str, Any]:
             if item.featured
         ],
         "experiences": list(db.scalars(_ordered_query(Experience))),
+        "services": list(db.scalars(_ordered_query(Service).where(Service.published.is_(True)))),
         "skills": list(db.scalars(_ordered_query(Skill))),
-        "certifications": list(db.scalars(_ordered_query(Certification))),
+        "certifications": list(
+            db.scalars(_ordered_query(Certification).where(Certification.published.is_(True)))
+        ),
+        "credentials": list(
+            db.scalars(_ordered_query(Certification).where(Certification.published.is_(True)))
+        ),
+        "site_settings": db.scalar(select(SiteSetting).where(SiteSetting.key == "site")),
         "articles": [
             ArticleResponse.model_validate(item).model_dump(mode="json")
             for item in published_articles

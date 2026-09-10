@@ -59,6 +59,11 @@ class Project(UUIDTimestampMixin, Base):
     __tablename__ = "projects"
 
     title: Mapped[str] = mapped_column(String(200))
+    role: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    description: Mapped[str] = mapped_column(Text, default="")
+    start_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    end_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    project_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     slug: Mapped[str] = mapped_column(String(200), unique=True, index=True)
     short_description: Mapped[str] = mapped_column(String(500), default="")
     problem: Mapped[str] = mapped_column(Text, default="")
@@ -84,6 +89,9 @@ class Experience(UUIDTimestampMixin, Base):
     __tablename__ = "experiences"
 
     company: Mapped[str] = mapped_column(String(200))
+    logo: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    employment_type: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    location: Mapped[str | None] = mapped_column(String(200), nullable=True)
     role: Mapped[str] = mapped_column(String(200))
     description: Mapped[str] = mapped_column(Text, default="")
     start_date: Mapped[date | None] = mapped_column(Date, nullable=True)
@@ -106,6 +114,9 @@ class Certification(UUIDTimestampMixin, Base):
 
     title: Mapped[str] = mapped_column(String(200))
     issuer: Mapped[str] = mapped_column(String(200))
+    image: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    description: Mapped[str] = mapped_column(Text, default="")
+    published: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
     issue_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     expires_on: Mapped[date | None] = mapped_column(Date, nullable=True)
     credential_id: Mapped[str | None] = mapped_column(String(200), nullable=True)
@@ -134,11 +145,52 @@ class ContactMessage(UUIDTimestampMixin, Base):
     name: Mapped[str] = mapped_column(String(150))
     company: Mapped[str | None] = mapped_column(String(200), nullable=True)
     email: Mapped[str] = mapped_column(String(320), index=True)
+    subject: Mapped[str | None] = mapped_column(String(250), nullable=True)
     category: Mapped[str] = mapped_column(String(50))
     budget_range: Mapped[str | None] = mapped_column(String(100), nullable=True)
     timeline: Mapped[str | None] = mapped_column(String(150), nullable=True)
     message: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(30), default="new", index=True)
+
+
+class Service(UUIDTimestampMixin, Base):
+    __tablename__ = "services"
+
+    title: Mapped[str] = mapped_column(String(200))
+    slug: Mapped[str] = mapped_column(String(200), unique=True, index=True)
+    description: Mapped[str] = mapped_column(Text, default="")
+    icon: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    published: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
+    display_order: Mapped[int] = mapped_column(Integer, default=0, index=True)
+
+
+class MediaAsset(UUIDTimestampMixin, Base):
+    __tablename__ = "media_assets"
+
+    filename: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    original_name: Mapped[str] = mapped_column(String(255))
+    content_type: Mapped[str] = mapped_column(String(100))
+    size: Mapped[int] = mapped_column(Integer)
+    width: Mapped[int] = mapped_column(Integer)
+    height: Mapped[int] = mapped_column(Integer)
+    url: Mapped[str] = mapped_column(String(500), unique=True)
+
+
+class SiteSetting(UUIDTimestampMixin, Base):
+    __tablename__ = "site_settings"
+
+    key: Mapped[str] = mapped_column(String(100), unique=True, default="site")
+    site_title: Mapped[str] = mapped_column(String(200), default="Derajat Salim Wibowo")
+    hero_title: Mapped[str] = mapped_column(
+        String(250), default="AI Engineer & Solutions Consultant"
+    )
+    hero_description: Mapped[str] = mapped_column(Text, default="")
+    contact_email: Mapped[str] = mapped_column(String(320), default="")
+    linkedin_url: Mapped[str] = mapped_column(String(500), default="")
+    github_url: Mapped[str] = mapped_column(String(500), default="")
+    availability_text: Mapped[str] = mapped_column(
+        String(250), default="Open to selected collaborations"
+    )
 
 
 class DemoModel(UUIDTimestampMixin, Base):

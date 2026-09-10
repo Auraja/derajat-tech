@@ -41,6 +41,11 @@ class UserResponse(ORMModel):
 
 class ProjectFields(BaseModel):
     title: str = Field(min_length=1, max_length=200)
+    role: str | None = Field(default=None, max_length=200)
+    description: str = ""
+    start_date: date | None = None
+    end_date: date | None = None
+    project_url: str | None = Field(default=None, max_length=500)
     slug: Slug
     short_description: str = Field(
         default="", max_length=500, validation_alias=AliasChoices("short_description", "summary")
@@ -74,6 +79,11 @@ class ProjectCreate(ProjectFields):
 
 class ProjectUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=200)
+    role: str | None = Field(default=None, max_length=200)
+    description: str | None = None
+    start_date: date | None = None
+    end_date: date | None = None
+    project_url: str | None = Field(default=None, max_length=500)
     slug: Slug | None = None
     short_description: str | None = Field(
         default=None, max_length=500, validation_alias=AliasChoices("short_description", "summary")
@@ -109,6 +119,9 @@ class ExperienceFields(BaseModel):
     company: str = Field(
         min_length=1, max_length=200, validation_alias=AliasChoices("company", "organization")
     )
+    logo: str | None = Field(default=None, max_length=500)
+    employment_type: str | None = Field(default=None, max_length=100)
+    location: str | None = Field(default=None, max_length=200)
     role: str = Field(min_length=1, max_length=200)
     description: str = ""
     start_date: date | None = None
@@ -128,6 +141,9 @@ class ExperienceUpdate(BaseModel):
         max_length=200,
         validation_alias=AliasChoices("company", "organization"),
     )
+    logo: str | None = Field(default=None, max_length=500)
+    employment_type: str | None = Field(default=None, max_length=100)
+    location: str | None = Field(default=None, max_length=200)
     role: str | None = Field(default=None, min_length=1, max_length=200)
     description: str | None = None
     start_date: date | None = None
@@ -169,6 +185,9 @@ class SkillResponse(SkillFields, Timestamped):
 class CertificationFields(BaseModel):
     title: str = Field(min_length=1, max_length=200, validation_alias=AliasChoices("title", "name"))
     issuer: str = Field(min_length=1, max_length=200)
+    image: str | None = Field(default=None, max_length=500)
+    description: str = ""
+    published: bool = True
     issue_date: date | None = Field(
         default=None, validation_alias=AliasChoices("issue_date", "issued_on")
     )
@@ -190,6 +209,9 @@ class CertificationUpdate(BaseModel):
         validation_alias=AliasChoices("title", "name"),
     )
     issuer: str | None = Field(default=None, min_length=1, max_length=200)
+    image: str | None = Field(default=None, max_length=500)
+    description: str | None = None
+    published: bool | None = None
     issue_date: date | None = Field(
         default=None, validation_alias=AliasChoices("issue_date", "issued_on")
     )
@@ -276,14 +298,14 @@ class ContactCategory(StrEnum):
 
 class ContactStatus(StrEnum):
     NEW = "new"
-    CONTACTED = "contacted"
-    IN_DISCUSSION = "in_discussion"
-    CLOSED = "closed"
+    READ = "read"
+    REPLIED = "replied"
     ARCHIVED = "archived"
 
 
 class ContactCreate(BaseModel):
     name: str = Field(min_length=2, max_length=150)
+    subject: str | None = Field(default=None, max_length=250)
     company: str | None = Field(default=None, max_length=200)
     email: EmailStr
     category: ContactCategory
@@ -300,6 +322,7 @@ class ContactCreate(BaseModel):
 
 class ContactResponse(Timestamped):
     name: str
+    subject: str | None
     company: str | None
     email: EmailStr
     category: ContactCategory
@@ -346,3 +369,59 @@ class EventAccepted(BaseModel):
 class PasswordChange(BaseModel):
     current_password: str = Field(min_length=8, max_length=256)
     new_password: str = Field(min_length=16, max_length=256)
+
+
+class ServiceFields(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    slug: Slug
+    description: str = ""
+    icon: str | None = Field(default=None, max_length=500)
+    published: bool = True
+    display_order: int = 0
+
+
+class ServiceCreate(ServiceFields):
+    pass
+
+
+class ServiceUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    slug: Slug | None = None
+    description: str | None = None
+    icon: str | None = Field(default=None, max_length=500)
+    published: bool | None = None
+    display_order: int | None = None
+
+
+class ServiceResponse(ServiceFields, Timestamped):
+    pass
+
+
+class MediaResponse(Timestamped):
+    filename: str
+    original_name: str
+    content_type: str
+    size: int
+    width: int
+    height: int
+    url: str
+
+
+class SiteSettingsFields(BaseModel):
+    site_title: str = Field(default="Derajat Salim Wibowo", min_length=1, max_length=200)
+    hero_title: str = Field(
+        default="AI Engineer & Solutions Consultant", min_length=1, max_length=250
+    )
+    hero_description: str = ""
+    contact_email: str = Field(default="", max_length=320)
+    linkedin_url: str = Field(default="", max_length=500)
+    github_url: str = Field(default="", max_length=500)
+    availability_text: str = Field(default="Open to selected collaborations", max_length=250)
+
+
+class SiteSettingsUpdate(SiteSettingsFields):
+    pass
+
+
+class SiteSettingsResponse(SiteSettingsFields, Timestamped):
+    key: str

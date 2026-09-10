@@ -31,11 +31,9 @@ def test_contact_submission_honeypot_messages_and_status(
     assert messages.status_code == 200
     assert len(messages.json()) == 1
     message_id = messages.json()[0]["id"]
-    patched = admin_client.patch(
-        f"/api/v1/admin/messages/{message_id}", json={"status": "contacted"}
-    )
+    patched = admin_client.patch(f"/api/v1/admin/messages/{message_id}", json={"status": "read"})
     assert patched.status_code == 200
-    assert patched.json()["status"] == "contacted"
+    assert patched.json()["status"] == "read"
 
 
 def test_contact_validation_and_rate_limit_cannot_be_bypassed_by_forwarded_ip(

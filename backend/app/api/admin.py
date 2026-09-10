@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+import hashlib
+import io
 import uuid
-from typing import Any
+from pathlib import Path
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile, status
+from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -18,7 +22,10 @@ from app.models import (
     DemoModel,
     DemoRun,
     Experience,
+    MediaAsset,
     Project,
+    Service,
+    SiteSetting,
     Skill,
     VisitorEvent,
 )
@@ -38,10 +45,16 @@ from app.schemas import (
     ExperienceCreate,
     ExperienceResponse,
     ExperienceUpdate,
+    MediaResponse,
     PasswordChange,
     ProjectCreate,
     ProjectResponse,
     ProjectUpdate,
+    ServiceCreate,
+    ServiceResponse,
+    ServiceUpdate,
+    SiteSettingsResponse,
+    SiteSettingsUpdate,
     SkillCreate,
     SkillResponse,
     SkillUpdate,
@@ -122,6 +135,27 @@ def delete_project(item_id: uuid.UUID, db: DbSession) -> Response:
     return _delete(db, _get_or_404(db, Project, item_id))
 
 
+# Work is the CMS-facing name; projects remains a backwards-compatible alias.
+router.add_api_route("/work", list_projects, methods=["GET"], response_model=list[ProjectResponse])
+router.add_api_route(
+    "/work", create_project, methods=["POST"], response_model=ProjectResponse, status_code=201
+)
+router.add_api_route(
+    "/work/{item_id}", get_project, methods=["GET"], response_model=ProjectResponse
+)
+router.add_api_route(
+    "/work/{item_id}", update_project, methods=["PATCH"], response_model=ProjectResponse
+)
+router.add_api_route(
+    "/work/{item_id}",
+    update_project,
+    methods=["PUT"],
+    response_model=ProjectResponse,
+    operation_id="replace_work",
+)
+router.add_api_route("/work/{item_id}", delete_project, methods=["DELETE"], status_code=204)
+
+
 @router.get("/experiences", response_model=list[ExperienceResponse])
 def list_experiences(db: DbSession) -> list[Experience]:
     return _ordered(db, Experience)
@@ -200,6 +234,67 @@ def update_certification(
 @router.delete("/certifications/{item_id}", status_code=204)
 def delete_certification(item_id: uuid.UUID, db: DbSession) -> Response:
     return _delete(db, _get_or_404(db, Certification, item_id))
+
+
+# Credentials is the preferred name while certifications remains compatible.
+router.add_api_route(
+    "/credentials", list_certifications, methods=["GET"], response_model=list[CertificationResponse]
+)
+router.add_api_route(
+    "/credentials",
+    create_certification,
+    methods=["POST"],
+    response_model=CertificationResponse,
+    status_code=201,
+)
+router.add_api_route(
+    "/credentials/{item_id}",
+    get_certification,
+    methods=["GET"],
+    response_model=CertificationResponse,
+)
+router.add_api_route(
+    "/credentials/{item_id}",
+    update_certification,
+    methods=["PATCH"],
+    response_model=CertificationResponse,
+)
+router.add_api_route(
+    "/credentials/{item_id}",
+    update_certification,
+    methods=["PUT"],
+    response_model=CertificationResponse,
+    operation_id="replace_credential",
+)
+router.add_api_route(
+    "/credentials/{item_id}", delete_certification, methods=["DELETE"], status_code=204
+)
+
+
+@router.get("/services", response_model=list[ServiceResponse])
+def list_services(db: DbSession) -> list[Service]:
+    return _ordered(db, Service)
+
+
+@router.post("/services", response_model=ServiceResponse, status_code=201)
+def create_service(payload: ServiceCreate, db: DbSession) -> Service:
+    return _create(db, Service, payload)
+
+
+@router.get("/services/{item_id}", response_model=ServiceResponse)
+def get_service(item_id: uuid.UUID, db: DbSession) -> Service:
+    return _get_or_404(db, Service, item_id)
+
+
+@router.patch("/services/{item_id}", response_model=ServiceResponse)
+@router.put("/services/{item_id}", response_model=ServiceResponse)
+def update_service(item_id: uuid.UUID, payload: ServiceUpdate, db: DbSession) -> Service:
+    return _update(db, _get_or_404(db, Service, item_id), payload)
+
+
+@router.delete("/services/{item_id}", status_code=204)
+def delete_service(item_id: uuid.UUID, db: DbSession) -> Response:
+    return _delete(db, _get_or_404(db, Service, item_id))
 
 
 @router.get("/articles", response_model=list[ArticleResponse])
@@ -342,15 +437,105 @@ def analytics(db: DbSession) -> dict[str, Any]:
     }
 
 
-@router.get("/settings")
-def safe_settings() -> dict[str, Any]:
+def _site_settings(db: Session) -> SiteSetting:
+    item = db.scalar(select(SiteSetting).where(SiteSetting.key == "site"))
+    if item is None:
+        item = SiteSetting(key="site")
+        db.add(item)
+        db.commit()
+        db.refresh(item)
+    return item
+
+
+@router.get("/settings", response_model=SiteSettingsResponse)
+def site_settings(db: DbSession) -> SiteSetting:
+    return _site_settings(db)
+
+
+@router.put("/settings", response_model=SiteSettingsResponse)
+@router.patch("/settings", response_model=SiteSettingsResponse)
+def update_site_settings(payload: SiteSettingsUpdate, db: DbSession) -> SiteSetting:
+    return _update(db, _site_settings(db), payload)
+
+
+@router.get("/media", response_model=list[MediaResponse])
+def list_media(db: DbSession) -> list[MediaAsset]:
+    return list(db.scalars(select(MediaAsset).order_by(MediaAsset.created_at.desc())))
+
+
+@router.post("/media", response_model=MediaResponse, status_code=201)
+async def upload_media(db: DbSession, file: Annotated[UploadFile, File()]) -> MediaAsset:
     settings = get_settings()
-    return {
-        "cookie_name": settings.COOKIE_NAME,
-        "cookie_secure": settings.COOKIE_SECURE,
-        "cookie_samesite": settings.COOKIE_SAMESITE,
-        "access_token_minutes": settings.ACCESS_TOKEN_MINUTES,
+    data = await file.read(settings.MEDIA_MAX_BYTES + 1)
+    if not data or len(data) > settings.MEDIA_MAX_BYTES:
+        raise HTTPException(status_code=413, detail="Image is empty or exceeds upload limit")
+    try:
+        with Image.open(io.BytesIO(data)) as image:
+            image.verify()
+        with Image.open(io.BytesIO(data)) as image:
+            image_format = (image.format or "").upper()
+            width, height = image.size
+    except (UnidentifiedImageError, OSError, ValueError):
+        raise HTTPException(status_code=415, detail="A valid image is required") from None
+    formats = {
+        "JPEG": ("jpg", "image/jpeg"),
+        "PNG": ("png", "image/png"),
+        "WEBP": ("webp", "image/webp"),
+        "GIF": ("gif", "image/gif"),
     }
+    if image_format not in formats:
+        raise HTTPException(
+            status_code=415, detail="Only JPEG, PNG, WebP, and GIF images are allowed"
+        )
+    extension, content_type = formats[image_format]
+    digest = hashlib.sha256(data).hexdigest()
+    filename = f"{digest}.{extension}"
+    existing = db.scalar(select(MediaAsset).where(MediaAsset.filename == filename))
+    if existing is not None:
+        return existing
+    root = settings.MEDIA_ROOT.resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    destination = (root / filename).resolve()
+    if destination.parent != root:
+        raise HTTPException(status_code=400, detail="Invalid media path")
+    destination.write_bytes(data)
+    item = MediaAsset(
+        filename=filename,
+        original_name=Path(file.filename or "image").name[:255],
+        content_type=content_type,
+        size=len(data),
+        width=width,
+        height=height,
+        url=f"/api/v1/media/{filename}",
+    )
+    db.add(item)
+    db.commit()
+    db.refresh(item)
+    return item
+
+
+def _media_in_use(db: Session, url: str) -> bool:
+    references = (
+        db.scalar(select(Project.id).where(Project.thumbnail == url).limit(1)),
+        db.scalar(select(Project.id).where(Project.project_url == url).limit(1)),
+        db.scalar(select(Experience.id).where(Experience.logo == url).limit(1)),
+        db.scalar(select(Certification.id).where(Certification.image == url).limit(1)),
+        db.scalar(select(Service.id).where(Service.icon == url).limit(1)),
+    )
+    return any(reference is not None for reference in references)
+
+
+@router.delete("/media/{item_id}", status_code=204)
+def delete_media(item_id: uuid.UUID, db: DbSession) -> Response:
+    item = _get_or_404(db, MediaAsset, item_id)
+    if _media_in_use(db, item.url):
+        raise HTTPException(status_code=409, detail="Media is in use and cannot be deleted")
+    root = get_settings().MEDIA_ROOT.resolve()
+    path = (root / item.filename).resolve()
+    if path.parent != root:
+        raise HTTPException(status_code=400, detail="Invalid media path")
+    path.unlink(missing_ok=True)
+    return _delete(db, item)
 
 
 @router.post("/settings/password", status_code=204)

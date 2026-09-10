@@ -29,8 +29,11 @@ function normalizeHome(payload: unknown): HomeContent {
     projects: Array.isArray(value.projects) ? value.projects as HomeContent['projects'] : [],
     featured_projects: Array.isArray(value.featured_projects) ? value.featured_projects as HomeContent['featured_projects'] : [],
     experiences: Array.isArray(value.experiences) ? value.experiences as HomeContent['experiences'] : [],
+    services: Array.isArray(value.services) ? value.services as HomeContent['services'] : [],
     skills: Array.isArray(value.skills) ? value.skills as HomeContent['skills'] : [],
     certifications: Array.isArray(value.certifications) ? value.certifications as HomeContent['certifications'] : [],
+    credentials: Array.isArray(value.credentials) ? value.credentials as HomeContent['credentials'] : [],
+    site_settings: value.site_settings && typeof value.site_settings === 'object' ? value.site_settings as Record<string, unknown> : null,
     articles: Array.isArray(value.articles) ? value.articles as HomeContent['articles'] : [],
   };
 }
@@ -162,7 +165,7 @@ export function HomePage() {
       </section>
 
       <section className="pale-section">
-        <div className="section-container"><SectionHeading number="02" eyebrow="Core Focus" title="From opportunity to implementation" /><div className="focus-grid">{CORE_FOCUS.map(([title, copy], index) => <article key={title} className={index === 1 ? 'dark' : ''}><span className="card-number">0{index + 1}</span><h3>{title}</h3><p>{copy}</p></article>)}</div></div>
+        <div className="section-container"><SectionHeading number="02" eyebrow="Core Focus" title="From opportunity to implementation" /><div className="focus-grid">{(content?.services.length ? content.services.map((service) => [service.title, service.description || '']) : CORE_FOCUS).map(([title, copy], index) => <article key={title} className={index === 1 ? 'dark' : ''}><span className="card-number">0{index + 1}</span><h3>{title}</h3><p>{copy}</p></article>)}</div></div>
       </section>
 
       <section id="work" className="dark-section">
@@ -175,7 +178,7 @@ export function HomePage() {
       </section>
 
       <section id="experience" className="light-section">
-        <div className="section-container"><SectionHeading number="04" eyebrow="Experience" title="Applied work across engineering and enablement" />{!content ? <LoadingBlock /> : content.experiences.length ? <div className="timeline">{content.experiences.map((item) => <article key={String(item.id ?? `${item.company || item.organization}-${item.title || item.role}`)}><div><span className="eyebrow">{item.period || [item.start_date, item.end_date].filter(Boolean).join(' — ')}</span><h3>{item.title || item.role}</h3><strong>{item.company || item.organization}</strong></div><div><p>{item.content || item.description}</p><TagList values={item.highlights} /></div></article>)}</div> : <EmptyBlock label="Experience details will be published soon." />}</div>
+        <div className="section-container"><SectionHeading number="04" eyebrow="Experience" title="Applied work across engineering and enablement" />{!content ? <LoadingBlock /> : content.experiences.length ? <div className="timeline">{content.experiences.map((item) => <article key={String(item.id ?? `${item.company || item.organization}-${item.title || item.role}`)}><div>{item.logo && <img src={item.logo} alt={`${item.company || item.organization} logo`} loading="lazy" style={{maxWidth: 72, maxHeight: 48, objectFit: 'contain', marginBottom: 12}} />}<span className="eyebrow">{item.period || [item.start_date, item.end_date].filter(Boolean).join(' — ')}</span><h3>{item.title || item.role}</h3><strong>{item.company || item.organization}</strong>{(item.employment_type || item.location) && <p>{[item.employment_type, item.location].filter(Boolean).join(' · ')}</p>}</div><div><p>{item.content || item.description}</p><TagList values={item.highlights} /></div></article>)}</div> : <EmptyBlock label="Experience details will be published soon." />}</div>
       </section>
 
       <section id="skills" className="pale-section">
