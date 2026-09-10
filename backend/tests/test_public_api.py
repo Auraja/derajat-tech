@@ -108,8 +108,7 @@ def test_public_articles_demos_and_home_are_published_only(
         "featured_articles",
         "demos",
         "services",
-        "credentials",
-        "site_settings",
+        "settings",
     }
     assert home.json()["featured_articles"][0]["slug"] == "rag-evaluation"
     assert home.json()["demos"][0]["slug"] == "prompt-playground"

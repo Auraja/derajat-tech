@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from functools import lru_cache
-from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, field_validator
@@ -26,9 +25,9 @@ class Settings(BaseSettings):
     LOGIN_RATE_LIMIT: int = Field(default=5, ge=1, le=100)
     EVENT_RATE_LIMIT: int = Field(default=60, ge=1, le=1000)
     RATE_LIMIT_WINDOW_SECONDS: int = Field(default=60, ge=1, le=3600)
+    UPLOAD_DIR: str = "/app/uploads"
+    MAX_UPLOAD_BYTES: int = Field(default=5_242_880, ge=1024, le=20_971_520)
     TRUSTED_PROXY_CIDRS: list[str] = []
-    MEDIA_ROOT: Path = Path("/var/lib/derajat-tech/media")
-    MEDIA_MAX_BYTES: int = Field(default=5_000_000, ge=1024, le=20_000_000)
 
     @field_validator("CORS_ORIGINS", "TRUSTED_HOSTS", "TRUSTED_PROXY_CIDRS", mode="before")
     @classmethod

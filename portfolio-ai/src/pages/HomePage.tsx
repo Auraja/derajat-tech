@@ -29,11 +29,10 @@ function normalizeHome(payload: unknown): HomeContent {
     projects: Array.isArray(value.projects) ? value.projects as HomeContent['projects'] : [],
     featured_projects: Array.isArray(value.featured_projects) ? value.featured_projects as HomeContent['featured_projects'] : [],
     experiences: Array.isArray(value.experiences) ? value.experiences as HomeContent['experiences'] : [],
-    services: Array.isArray(value.services) ? value.services as HomeContent['services'] : [],
     skills: Array.isArray(value.skills) ? value.skills as HomeContent['skills'] : [],
     certifications: Array.isArray(value.certifications) ? value.certifications as HomeContent['certifications'] : [],
-    credentials: Array.isArray(value.credentials) ? value.credentials as HomeContent['credentials'] : [],
-    site_settings: value.site_settings && typeof value.site_settings === 'object' ? value.site_settings as Record<string, unknown> : null,
+    services: Array.isArray(value.services) ? value.services as HomeContent['services'] : [],
+    settings: value.settings && typeof value.settings === 'object' ? value.settings as HomeContent['settings'] : null,
     articles: Array.isArray(value.articles) ? value.articles as HomeContent['articles'] : [],
   };
 }
@@ -75,6 +74,7 @@ function InquiryForm() {
       name: String(data.get('name') ?? '').trim(),
       company: String(data.get('company') ?? '').trim(),
       email: String(data.get('email') ?? '').trim(),
+      subject: String(data.get('subject') ?? '').trim(),
       category: String(data.get('category') ?? ''),
       budget_range: String(data.get('budget_range') ?? ''),
       timeline: String(data.get('timeline') ?? ''),
@@ -102,6 +102,7 @@ function InquiryForm() {
         <label className={fieldClass}><span>Name *</span><input name="name" autoComplete="name" required /></label>
         <label className={fieldClass}><span>Company / organization</span><input name="company" autoComplete="organization" /></label>
         <label className={`${fieldClass} full`}><span>Email *</span><input name="email" type="email" autoComplete="email" required /></label>
+        <label className={`${fieldClass} full`}><span>Subject *</span><input name="subject" required maxLength={200} /></label>
         <label className={fieldClass}><span>Project category *</span><select name="category" defaultValue="" required><option value="" disabled>Select one</option><option>AI / Machine Learning</option><option>Generative AI / RAG</option><option>AI Agent</option><option>Computer Vision</option><option>Data Science</option><option>AI Consulting</option><option>AI Training</option><option>Other</option></select></label>
         <label className={fieldClass}><span>Budget range *</span><select name="budget_range" defaultValue="" required><option value="" disabled>Select range</option><option value="under-25m">Under IDR 25M</option><option value="25m-75m">IDR 25M–75M</option><option value="75m-200m">IDR 75M–200M</option><option value="200m-plus">IDR 200M+</option><option value="discuss">Prefer to discuss</option></select></label>
         <label className={`${fieldClass} full`}><span>Timeline *</span><select name="timeline" defaultValue="" required><option value="" disabled>Select timeline</option><option value="immediate">As soon as possible</option><option value="1-3-months">1–3 months</option><option value="3-6-months">3–6 months</option><option value="6-months-plus">6+ months</option><option value="exploring">Still exploring</option></select></label>
@@ -144,15 +145,15 @@ export function HomePage() {
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
 
   return (
-    <PublicLayout>
+    <PublicLayout settings={content?.settings}>
       <Seo />
       <section id="about" className="hero-section">
         <NeuralBackground />
         <div className="hero-glow" />
         <div className="hero-content">
-          <span className="eyebrow line-label">Derajat Salim Wibowo</span>
-          <h1>AI Engineer &amp;<br />Solutions Consultant</h1>
-          <p>Building intelligent systems, architecting practical AI solutions, and advancing applied AI across business, research, and education.</p>
+          <span className="eyebrow line-label">{content?.settings?.hero_eyebrow || content?.settings?.site_name || 'Derajat Salim Wibowo'}</span>
+          <h1>{content?.settings?.hero_title || <>AI Engineer &amp;<br />Solutions Consultant</>}</h1>
+          <p>{content?.settings?.hero_description || 'Building intelligent systems, architecting practical AI solutions, and advancing applied AI across business, research, and education.'}</p>
           <div className="button-row"><a className="primary-button" href="#work">View selected work <Icon name="arrow" /></a><a className="secondary-button" href="#contact">Discuss a project</a><Link className="secondary-button" to="/lab">Visit AI Lab</Link></div>
         </div>
       </section>
@@ -160,12 +161,12 @@ export function HomePage() {
       <section className="light-section">
         <div className="section-container about-grid">
           <SectionHeading number="01" eyebrow="About" title="Engineering AI for practical impact" />
-          <div className="prose-large"><p>I work across AI engineering, solution architecture, consulting, and applied AI education.</p><p>My technical focus spans Generative AI, Large Language Models, AI agents, Retrieval-Augmented Generation, Machine Learning, Deep Learning, Computer Vision, Natural Language Processing, Data Science, and AI automation.</p><div className="stat-grid"><div className="stat-card dark"><strong>35+</strong><span>Professional AI training programs delivered or developed.</span></div><div className="stat-card"><strong>20+</strong><span>AI learning modules across public institutions, enterprises, and universities.</span></div></div></div>
+          <div className="prose-large"><p>{content?.settings?.about_description || 'I work across AI engineering, solution architecture, consulting, and applied AI education.'}</p><p>My technical focus spans Generative AI, Large Language Models, AI agents, Retrieval-Augmented Generation, Machine Learning, Deep Learning, Computer Vision, Natural Language Processing, Data Science, and AI automation.</p><div className="stat-grid"><div className="stat-card dark"><strong>35+</strong><span>Professional AI training programs delivered or developed.</span></div><div className="stat-card"><strong>20+</strong><span>AI learning modules across public institutions, enterprises, and universities.</span></div></div></div>
         </div>
       </section>
 
       <section className="pale-section">
-        <div className="section-container"><SectionHeading number="02" eyebrow="Core Focus" title="From opportunity to implementation" /><div className="focus-grid">{(content?.services.length ? content.services.map((service) => [service.title, service.description || '']) : CORE_FOCUS).map(([title, copy], index) => <article key={title} className={index === 1 ? 'dark' : ''}><span className="card-number">0{index + 1}</span><h3>{title}</h3><p>{copy}</p></article>)}</div></div>
+        <div className="section-container"><SectionHeading number="02" eyebrow="Core Focus" title="From opportunity to implementation" /><div className="focus-grid">{(content?.services.length ? content.services.map((service) => [service.title, service.short_description || service.description || '']) : CORE_FOCUS).map(([title, copy], index) => <article key={title} className={index === 1 ? 'dark' : ''}><span className="card-number">0{index + 1}</span><h3>{title}</h3><p>{copy}</p></article>)}</div></div>
       </section>
 
       <section id="work" className="dark-section">
@@ -178,11 +179,11 @@ export function HomePage() {
       </section>
 
       <section id="experience" className="light-section">
-        <div className="section-container"><SectionHeading number="04" eyebrow="Experience" title="Applied work across engineering and enablement" />{!content ? <LoadingBlock /> : content.experiences.length ? <div className="timeline">{content.experiences.map((item) => <article key={String(item.id ?? `${item.company || item.organization}-${item.title || item.role}`)}><div>{item.logo && <img src={item.logo} alt={`${item.company || item.organization} logo`} loading="lazy" style={{maxWidth: 72, maxHeight: 48, objectFit: 'contain', marginBottom: 12}} />}<span className="eyebrow">{item.period || [item.start_date, item.end_date].filter(Boolean).join(' — ')}</span><h3>{item.title || item.role}</h3><strong>{item.company || item.organization}</strong>{(item.employment_type || item.location) && <p>{[item.employment_type, item.location].filter(Boolean).join(' · ')}</p>}</div><div><p>{item.content || item.description}</p><TagList values={item.highlights} /></div></article>)}</div> : <EmptyBlock label="Experience details will be published soon." />}</div>
+        <div className="section-container"><SectionHeading number="04" eyebrow="Experience" title="Applied work across engineering and enablement" />{!content ? <LoadingBlock /> : content.experiences.length ? <div className="timeline">{content.experiences.map((item) => <article key={String(item.id ?? `${item.company || item.organization}-${item.title || item.role}`)}><div>{item.logo && <img className="experience-logo" src={item.logo} alt={`${item.company || item.organization} logo`} />}<span className="eyebrow">{item.period || [item.start_date, item.end_date].filter(Boolean).join(' — ')}</span><h3>{item.title || item.role}</h3><strong>{item.company || item.organization}</strong></div><div><p>{item.content || item.description}</p><TagList values={item.highlights} /></div></article>)}</div> : <EmptyBlock label="Experience details will be published soon." />}</div>
       </section>
 
       <section id="skills" className="pale-section">
-        <div className="section-container"><SectionHeading number="05" eyebrow="Capabilities" title="Skills & Certifications" /><div className="skills-cert-grid"><div><h3>Technical capabilities</h3>{!content ? <LoadingBlock /> : content.skills.length ? <div className="skill-groups">{Object.entries(groupSkills(content.skills)).map(([category, items]) => <div key={category}><span className="eyebrow">{category}</span><div className="tag-list large">{items?.map((skill) => <span key={String(skill.id ?? skill.name)}>{skill.name}{skill.proficiency || skill.level ? ` · ${skill.proficiency || skill.level}` : ''}</span>)}</div></div>)}</div> : <EmptyBlock label="Skills will be published soon." />}</div><div><h3>Certifications</h3>{!content ? <LoadingBlock /> : content.certifications.length ? <div className="cert-list">{content.certifications.map((certification) => <article key={String(certification.id ?? certification.title ?? certification.name)}><h4>{certification.title || certification.name}</h4><p>{certification.company || certification.issuer}</p><span>{certification.issue_date || certification.issued_at}</span>{certification.credential_url && <a href={certification.credential_url} target="_blank" rel="noreferrer">View credential</a>}</article>)}</div> : <EmptyBlock label="Certifications will be published soon." />}</div></div></div>
+        <div className="section-container"><SectionHeading number="05" eyebrow="Capabilities" title="Skills & Certifications" /><div className="skills-cert-grid"><div><h3>Technical capabilities</h3>{!content ? <LoadingBlock /> : content.skills.length ? <div className="skill-groups">{Object.entries(groupSkills(content.skills)).map(([category, items]) => <div key={category}><span className="eyebrow">{category}</span><div className="tag-list large">{items?.map((skill) => <span key={String(skill.id ?? skill.name)}>{skill.name}{skill.proficiency || skill.level ? ` · ${skill.proficiency || skill.level}` : ''}</span>)}</div></div>)}</div> : <EmptyBlock label="Skills will be published soon." />}</div><div><h3>Certifications</h3>{!content ? <LoadingBlock /> : content.certifications.length ? <div className="cert-list">{content.certifications.map((certification) => <article key={String(certification.id ?? certification.title ?? certification.name)}>{certification.image && <img className="credential-image" src={certification.image} alt="" />}<h4>{certification.title || certification.name}</h4><p>{certification.company || certification.issuer}</p><span>{certification.issue_date || certification.issued_at}</span>{certification.credential_url && <a href={certification.credential_url} target="_blank" rel="noreferrer">View credential</a>}</article>)}</div> : <EmptyBlock label="Certifications will be published soon." />}</div></div></div>
       </section>
 
       <section id="research" className="research-section">
@@ -194,7 +195,7 @@ export function HomePage() {
       </section>
 
       <section id="contact" className="contact-section">
-        <div className="section-container"><div className="contact-intro"><SectionHeading number="08" eyebrow="Inquiry" title="Discuss an AI Project" copy="Share the problem, desired outcome, and operating context. I review selected AI engineering, architecture, consulting, research, and training inquiries." /><a href="mailto:derajat03@gmail.com">derajat03@gmail.com</a></div><InquiryForm /></div>
+        <div className="section-container"><div className="contact-intro"><SectionHeading number="08" eyebrow="Inquiry" title="Discuss an AI Project" copy="Share the problem, desired outcome, and operating context. I review selected AI engineering, architecture, consulting, research, and training inquiries." /><a href={`mailto:${content?.settings?.contact_email || 'derajat03@gmail.com'}`}>{content?.settings?.contact_email || 'derajat03@gmail.com'}</a></div><InquiryForm /></div>
       </section>
     </PublicLayout>
   );

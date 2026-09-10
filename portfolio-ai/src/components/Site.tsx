@@ -23,7 +23,9 @@ const publicLinks = [
   { to: '/#contact', label: 'Contact' },
 ];
 
-export function SiteHeader() {
+type PublicSettings = { site_name?: string; logo?: string; contact_email?: string; github_url?: string; linkedin_url?: string; cv_url?: string; resume_url?: string } | null;
+
+export function SiteHeader({ settings }: { settings?: PublicSettings }) {
   const [open, setOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -42,7 +44,7 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        <Link className="brand" to="/">Derajat Salim Wibowo</Link>
+        <Link className="brand" to="/">{settings?.logo && <img src={settings.logo} alt="" />} {settings?.site_name || 'Derajat Salim Wibowo'}</Link>
         <nav className="desktop-nav" aria-label="Main navigation">
           {publicLinks.map((item) => <button key={item.to} type="button" onClick={() => visit(item.to)}>{item.label}</button>)}
         </nav>
@@ -53,22 +55,22 @@ export function SiteHeader() {
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ settings }: { settings?: PublicSettings }) {
   return (
     <footer className="site-footer">
       <div className="site-footer-grid">
         <div><strong className="footer-brand">D.S.W.</strong><p>AI engineering, solution architecture, applied research, and practical AI education.</p></div>
         <div><span className="eyebrow muted">Navigate</span><Link to="/">Portfolio</Link><Link to="/lab">AI Lab</Link></div>
-        <div><span className="eyebrow muted">Connect</span><a href="https://www.linkedin.com/in/derajat-salim-wibowo/" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://github.com/Auraja" target="_blank" rel="noreferrer">GitHub</a></div>
-        <div className="footer-status"><span className="eyebrow muted">Status</span><p><i className="status-dot" /> Open to selected collaborations</p><a href="mailto:derajat03@gmail.com">derajat03@gmail.com</a></div>
+        <div><span className="eyebrow muted">Connect</span><a href={settings?.linkedin_url || 'https://www.linkedin.com/in/derajat-salim-wibowo/'} target="_blank" rel="noreferrer">LinkedIn</a><a href={settings?.github_url || 'https://github.com/Auraja'} target="_blank" rel="noreferrer">GitHub</a>{(settings?.cv_url || settings?.resume_url) && <a href={settings.cv_url || settings.resume_url} target="_blank" rel="noreferrer">CV</a>}</div>
+        <div className="footer-status"><span className="eyebrow muted">Status</span><p><i className="status-dot" /> Open to selected collaborations</p><a href={`mailto:${settings?.contact_email || 'derajat03@gmail.com'}`}>{settings?.contact_email || 'derajat03@gmail.com'}</a></div>
       </div>
       <div className="footer-legal"><span>© 2026 Derajat Salim Wibowo. All Rights Reserved.</span><span>AI Engineer &amp; Solutions Consultant</span></div>
     </footer>
   );
 }
 
-export function PublicLayout({ children }: { children: ReactNode }) {
-  return <div className="app-shell"><SiteHeader /><main>{children}</main><SiteFooter /></div>;
+export function PublicLayout({ children, settings }: { children: ReactNode; settings?: PublicSettings }) {
+  return <div className="app-shell"><SiteHeader settings={settings} /><main>{children}</main><SiteFooter settings={settings} /></div>;
 }
 
 export function LoadingBlock({ label = 'Loading content…' }: { label?: string }) {

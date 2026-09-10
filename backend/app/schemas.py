@@ -41,15 +41,14 @@ class UserResponse(ORMModel):
 
 class ProjectFields(BaseModel):
     title: str = Field(min_length=1, max_length=200)
-    role: str | None = Field(default=None, max_length=200)
-    description: str = ""
-    start_date: date | None = None
-    end_date: date | None = None
-    project_url: str | None = Field(default=None, max_length=500)
     slug: Slug
     short_description: str = Field(
         default="", max_length=500, validation_alias=AliasChoices("short_description", "summary")
     )
+    description: str = ""
+    role: str | None = Field(default=None, max_length=200)
+    start_date: date | None = None
+    end_date: date | None = None
     problem: str = ""
     solution: str = ""
     technical_details: str = Field(
@@ -79,15 +78,14 @@ class ProjectCreate(ProjectFields):
 
 class ProjectUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=200)
-    role: str | None = Field(default=None, max_length=200)
-    description: str | None = None
-    start_date: date | None = None
-    end_date: date | None = None
-    project_url: str | None = Field(default=None, max_length=500)
     slug: Slug | None = None
     short_description: str | None = Field(
         default=None, max_length=500, validation_alias=AliasChoices("short_description", "summary")
     )
+    description: str | None = None
+    role: str | None = Field(default=None, max_length=200)
+    start_date: date | None = None
+    end_date: date | None = None
     problem: str | None = None
     solution: str | None = None
     technical_details: str | None = Field(
@@ -119,10 +117,10 @@ class ExperienceFields(BaseModel):
     company: str = Field(
         min_length=1, max_length=200, validation_alias=AliasChoices("company", "organization")
     )
+    role: str = Field(min_length=1, max_length=200)
     logo: str | None = Field(default=None, max_length=500)
     employment_type: str | None = Field(default=None, max_length=100)
     location: str | None = Field(default=None, max_length=200)
-    role: str = Field(min_length=1, max_length=200)
     description: str = ""
     start_date: date | None = None
     end_date: date | None = None
@@ -141,10 +139,10 @@ class ExperienceUpdate(BaseModel):
         max_length=200,
         validation_alias=AliasChoices("company", "organization"),
     )
+    role: str | None = Field(default=None, min_length=1, max_length=200)
     logo: str | None = Field(default=None, max_length=500)
     employment_type: str | None = Field(default=None, max_length=100)
     location: str | None = Field(default=None, max_length=200)
-    role: str | None = Field(default=None, min_length=1, max_length=200)
     description: str | None = None
     start_date: date | None = None
     end_date: date | None = None
@@ -185,15 +183,15 @@ class SkillResponse(SkillFields, Timestamped):
 class CertificationFields(BaseModel):
     title: str = Field(min_length=1, max_length=200, validation_alias=AliasChoices("title", "name"))
     issuer: str = Field(min_length=1, max_length=200)
-    image: str | None = Field(default=None, max_length=500)
-    description: str = ""
-    published: bool = True
     issue_date: date | None = Field(
         default=None, validation_alias=AliasChoices("issue_date", "issued_on")
     )
     expires_on: date | None = None
     credential_id: str | None = Field(default=None, max_length=200)
     credential_url: str | None = Field(default=None, max_length=500)
+    image: str | None = Field(default=None, max_length=500)
+    description: str = ""
+    published: bool = False
     display_order: int = 0
 
 
@@ -209,15 +207,15 @@ class CertificationUpdate(BaseModel):
         validation_alias=AliasChoices("title", "name"),
     )
     issuer: str | None = Field(default=None, min_length=1, max_length=200)
-    image: str | None = Field(default=None, max_length=500)
-    description: str | None = None
-    published: bool | None = None
     issue_date: date | None = Field(
         default=None, validation_alias=AliasChoices("issue_date", "issued_on")
     )
     expires_on: date | None = None
     credential_id: str | None = Field(default=None, max_length=200)
     credential_url: str | None = Field(default=None, max_length=500)
+    image: str | None = Field(default=None, max_length=500)
+    description: str | None = None
+    published: bool | None = None
     display_order: int | None = None
 
 
@@ -305,9 +303,9 @@ class ContactStatus(StrEnum):
 
 class ContactCreate(BaseModel):
     name: str = Field(min_length=2, max_length=150)
-    subject: str | None = Field(default=None, max_length=250)
     company: str | None = Field(default=None, max_length=200)
     email: EmailStr
+    subject: str = Field(default="Portfolio inquiry", min_length=1, max_length=200)
     category: ContactCategory
     budget_range: str | None = Field(default=None, max_length=100)
     timeline: str | None = Field(default=None, max_length=150)
@@ -322,9 +320,9 @@ class ContactCreate(BaseModel):
 
 class ContactResponse(Timestamped):
     name: str
-    subject: str | None
     company: str | None
     email: EmailStr
+    subject: str
     category: ContactCategory
     budget_range: str | None
     timeline: str | None
@@ -368,15 +366,18 @@ class EventAccepted(BaseModel):
 
 class PasswordChange(BaseModel):
     current_password: str = Field(min_length=8, max_length=256)
-    new_password: str = Field(min_length=8, max_length=256)
+    new_password: str = Field(min_length=16, max_length=256)
 
 
 class ServiceFields(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     slug: Slug
+    short_description: str = Field(default="", max_length=500)
     description: str = ""
     icon: str | None = Field(default=None, max_length=500)
-    published: bool = True
+    cta_label: str | None = Field(default=None, max_length=120)
+    cta_url: str | None = Field(default=None, max_length=500)
+    published: bool = False
     display_order: int = 0
 
 
@@ -387,8 +388,11 @@ class ServiceCreate(ServiceFields):
 class ServiceUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=200)
     slug: Slug | None = None
+    short_description: str | None = Field(default=None, max_length=500)
     description: str | None = None
     icon: str | None = Field(default=None, max_length=500)
+    cta_label: str | None = Field(default=None, max_length=120)
+    cta_url: str | None = Field(default=None, max_length=500)
     published: bool | None = None
     display_order: int | None = None
 
@@ -398,25 +402,31 @@ class ServiceResponse(ServiceFields, Timestamped):
 
 
 class MediaResponse(Timestamped):
-    filename: str
     original_name: str
+    filename: str
+    url: str
     content_type: str
     size: int
-    width: int
-    height: int
-    url: str
+    alt_text: str | None
 
 
 class SiteSettingsFields(BaseModel):
-    site_title: str = Field(default="Derajat Salim Wibowo", min_length=1, max_length=200)
-    hero_title: str = Field(
-        default="AI Engineer & Solutions Consultant", min_length=1, max_length=250
-    )
-    hero_description: str = ""
-    contact_email: str = Field(default="", max_length=320)
-    linkedin_url: str = Field(default="", max_length=500)
-    github_url: str = Field(default="", max_length=500)
-    availability_text: str = Field(default="Open to selected collaborations", max_length=250)
+    site_name: str = Field(default="Derajat Salim Wibowo", min_length=1, max_length=200)
+    logo: str | None = Field(default=None, max_length=500)
+    favicon: str | None = Field(default=None, max_length=500)
+    profile_image: str | None = Field(default=None, max_length=500)
+    hero_eyebrow: str | None = Field(default=None, max_length=200)
+    hero_title: str | None = Field(default=None, max_length=300)
+    hero_description: str | None = None
+    about_title: str | None = Field(default=None, max_length=300)
+    about_description: str | None = None
+    contact_email: EmailStr | None = None
+    linkedin_url: str | None = Field(default=None, max_length=500)
+    github_url: str | None = Field(default=None, max_length=500)
+    resume_url: str | None = Field(default=None, max_length=500)
+    cv_url: str | None = Field(default=None, max_length=500)
+    default_og_image: str | None = Field(default=None, max_length=500)
+    footer_text: str | None = Field(default=None, max_length=500)
 
 
 class SiteSettingsUpdate(SiteSettingsFields):
@@ -424,4 +434,4 @@ class SiteSettingsUpdate(SiteSettingsFields):
 
 
 class SiteSettingsResponse(SiteSettingsFields, Timestamped):
-    key: str
+    pass

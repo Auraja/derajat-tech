@@ -114,12 +114,12 @@ function AdminOverview() {
   const [data, setData] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState('');
   useEffect(() => { apiGet<unknown>('/admin/overview').then((payload) => setData(unwrap<Record<string, unknown>>(payload))).catch((requestError) => setError(requestError instanceof Error ? requestError.message : 'Overview unavailable.')); }, []);
-  if (error) return <AdminPageHeader title="Dashboard" copy="Portfolio activity and recent inquiries." trailing={<ErrorBlock label={error} />} />;
-  if (!data) return <><AdminPageHeader title="Dashboard" copy="Portfolio activity and recent inquiries." /><LoadingBlock /></>;
+  if (error) return <AdminPageHeader title="Overview" copy="Portfolio activity and recent inquiries." trailing={<ErrorBlock label={error} />} />;
+  if (!data) return <><AdminPageHeader title="Overview" copy="Portfolio activity and recent inquiries." /><LoadingBlock /></>;
   const popularProject = valueFrom(data, ['popular_project', 'most_viewed_project'], 'No data yet');
   const popularDemo = valueFrom(data, ['popular_demo', 'most_run_demo'], 'No data yet');
   const recent = toArray<MessageRecord>(valueFrom(data, ['recent_messages'], []));
-  return <><AdminPageHeader title="Dashboard" copy="Portfolio activity and recent inquiries." /><div className="overview-grid"><Metric label="Total portfolio views" value={valueFrom(data, ['total_portfolio_views', 'portfolio_views', 'total_views'])} /><Metric label="Demo runs" value={valueFrom(data, ['demo_runs', 'total_demo_runs'])} /><Metric label="Messages" value={valueFrom(data, ['messages', 'total_messages'])} /><Metric label="Popular project" value={typeof popularProject === 'object' ? String(valueFrom(popularProject as Record<string, unknown>, ['title', 'name'], 'No data yet')) : String(popularProject)} /><Metric label="Popular demo" value={typeof popularDemo === 'object' ? String(valueFrom(popularDemo as Record<string, unknown>, ['title', 'name'], 'No data yet')) : String(popularDemo)} /></div><section className="admin-panel"><h2>Recent messages</h2>{recent.length ? <div className="admin-table-scroll"><table><thead><tr><th>Name</th><th>Category</th><th>Status</th><th>Received</th></tr></thead><tbody>{recent.map((message) => <tr key={String(message.id)}><td>{message.name || message.email || 'Anonymous'}</td><td>{message.project_type || String(message.category || '—')}</td><td><StatusChip status={message.status} /></td><td>{formatDate(message.created_at)}</td></tr>)}</tbody></table></div> : <EmptyBlock label="No recent messages." />}</section></>;
+  return <><AdminPageHeader title="Overview" copy="Portfolio activity and recent inquiries." /><div className="overview-grid"><Metric label="Total portfolio views" value={valueFrom(data, ['total_portfolio_views', 'portfolio_views', 'total_views'])} /><Metric label="Demo runs" value={valueFrom(data, ['demo_runs', 'total_demo_runs'])} /><Metric label="Messages" value={valueFrom(data, ['messages', 'total_messages'])} /><Metric label="Popular project" value={typeof popularProject === 'object' ? String(valueFrom(popularProject as Record<string, unknown>, ['title', 'name'], 'No data yet')) : String(popularProject)} /><Metric label="Popular demo" value={typeof popularDemo === 'object' ? String(valueFrom(popularDemo as Record<string, unknown>, ['title', 'name'], 'No data yet')) : String(popularDemo)} /></div><section className="admin-panel"><h2>Recent messages</h2>{recent.length ? <div className="admin-table-scroll"><table><thead><tr><th>Name</th><th>Category</th><th>Status</th><th>Received</th></tr></thead><tbody>{recent.map((message) => <tr key={String(message.id)}><td>{message.name || message.email || 'Anonymous'}</td><td>{message.project_type || String(message.category || '—')}</td><td><StatusChip status={message.status} /></td><td>{formatDate(message.created_at)}</td></tr>)}</tbody></table></div> : <EmptyBlock label="No recent messages." />}</section></>;
 }
 
 function Metric({ label, value }: { label: string; value: unknown }) {
@@ -130,19 +130,16 @@ function AdminPageHeader({ title, copy, trailing }: { title: string; copy: strin
   return <header className="admin-page-header"><div><span className="eyebrow">Portfolio CMS</span><h1>{title}</h1><p>{copy}</p></div>{trailing}</header>;
 }
 
-type FieldType = 'text' | 'textarea' | 'number' | 'date' | 'url' | 'checkbox' | 'select' | 'tags' | 'json';
+type FieldType = 'text' | 'textarea' | 'number' | 'date' | 'url' | 'checkbox' | 'select' | 'tags' | 'json' | 'media';
 interface FieldDefinition { name: string; label: string; type?: FieldType; required?: boolean; options?: string[]; placeholder?: string; full?: boolean }
 interface ResourceConfig { endpoint: string; title: string; singular: string; description: string; fields: FieldDefinition[]; display: (record: Record<string, unknown>) => { title: string; subtitle?: string }; controls?: Array<'published' | 'featured' | 'display_order'> }
 
 const PROJECT_FIELDS: FieldDefinition[] = [
   { name: 'title', label: 'Title', required: true },
-  { name: 'role', label: 'Role' },
-  { name: 'description', label: 'Description', type: 'textarea', full: true },
-  { name: 'start_date', label: 'Start date', type: 'date' },
-  { name: 'end_date', label: 'End date', type: 'date' },
-  { name: 'project_url', label: 'Project URL', type: 'url' },
   { name: 'slug', label: 'Slug', required: true },
   { name: 'short_description', label: 'Short description', type: 'textarea', full: true, required: true },
+  { name: 'description', label: 'Description', type: 'textarea', full: true },
+  { name: 'role', label: 'Role' },
   { name: 'problem', label: 'Problem', type: 'textarea', full: true },
   { name: 'solution', label: 'Solution', type: 'textarea', full: true },
   { name: 'technical_details', label: 'Technical details', type: 'textarea', full: true },
@@ -154,22 +151,21 @@ const PROJECT_FIELDS: FieldDefinition[] = [
   { name: 'deployment', label: 'Deployment', type: 'textarea', full: true },
   { name: 'stack', label: 'Technical stack (comma separated)', type: 'tags', full: true },
   { name: 'metrics', label: 'Metrics (JSON object)', type: 'json', full: true },
-  { name: 'thumbnail', label: 'Thumbnail URL', type: 'url' },
+  { name: 'thumbnail', label: 'Thumbnail', type: 'media' },
   { name: 'demo_url', label: 'Demo URL', type: 'url' },
   { name: 'github_url', label: 'GitHub URL', type: 'url' },
+  { name: 'start_date', label: 'Start date', type: 'date' },
+  { name: 'end_date', label: 'End date', type: 'date' },
   { name: 'display_order', label: 'Display order', type: 'number' },
   { name: 'published', label: 'Published', type: 'checkbox' },
   { name: 'featured', label: 'Featured', type: 'checkbox' },
 ];
 
 const RESOURCE_CONFIGS: Record<string, ResourceConfig> = {
-  work: { endpoint: '/admin/work', title: 'Work', singular: 'Work item', description: 'Create engineering case studies and control publication, featured status, and order.', fields: PROJECT_FIELDS, display: (item) => ({ title: String(item.title || 'Untitled project'), subtitle: String(item.short_description || item.category || '') }), controls: ['published', 'featured', 'display_order'] },
-  experience: { endpoint: '/admin/experiences', title: 'Experience', singular: 'Experience', description: 'Maintain professional roles, periods, descriptions, current status, and order.', fields: [{ name: 'company', label: 'Company / organization', required: true }, { name: 'logo', label: 'Logo URL', type: 'url' }, { name: 'employment_type', label: 'Employment type' }, { name: 'location', label: 'Location' }, { name: 'role', label: 'Role', required: true }, { name: 'description', label: 'Description', type: 'textarea', full: true }, { name: 'start_date', label: 'Start date', type: 'date' }, { name: 'end_date', label: 'End date', type: 'date' }, { name: 'current', label: 'Current role', type: 'checkbox' }, { name: 'display_order', label: 'Display order', type: 'number' }], display: (item) => ({ title: String(item.role || 'Untitled role'), subtitle: String(item.company || item.organization || '') }), controls: ['display_order'] },
-  services: { endpoint: '/admin/services', title: 'Services', singular: 'Service', description: 'Manage services shown on the public portfolio.', fields: [{ name: 'title', label: 'Title', required: true }, { name: 'slug', label: 'Slug', required: true }, { name: 'description', label: 'Description', type: 'textarea', full: true }, { name: 'icon', label: 'Icon / image URL', type: 'url' }, { name: 'display_order', label: 'Display order', type: 'number' }, { name: 'published', label: 'Published', type: 'checkbox' }], display: (item) => ({ title: String(item.title || 'Untitled service'), subtitle: String(item.description || '') }), controls: ['published', 'display_order'] },
-  skills: { endpoint: '/admin/skills', title: 'Skills', singular: 'Skill', description: 'Organize technical capabilities by category, proficiency, and display order.', fields: [{ name: 'name', label: 'Skill name', required: true }, { name: 'category', label: 'Category', required: true }, { name: 'proficiency', label: 'Proficiency (0–100)', type: 'number' }, { name: 'display_order', label: 'Display order', type: 'number' }], display: (item) => ({ title: String(item.name || 'Untitled skill'), subtitle: String(item.category || '') }), controls: ['display_order'] },
-  credentials: { endpoint: '/admin/credentials', title: 'Credentials', singular: 'Credential', description: 'Publish certification credentials and issuer details.', fields: [{ name: 'title', label: 'Certification title', required: true }, { name: 'issuer', label: 'Issuer', required: true }, { name: 'image', label: 'Image URL', type: 'url' }, { name: 'description', label: 'Description', type: 'textarea', full: true }, { name: 'published', label: 'Published', type: 'checkbox' }, { name: 'issue_date', label: 'Issue date', type: 'date' }, { name: 'expires_on', label: 'Expiry date', type: 'date' }, { name: 'credential_id', label: 'Credential ID' }, { name: 'credential_url', label: 'Credential URL', type: 'url', full: true }, { name: 'display_order', label: 'Display order', type: 'number' }], display: (item) => ({ title: String(item.title || item.name || 'Untitled certification'), subtitle: String(item.issuer || '') }), controls: ['display_order'] },
-  articles: { endpoint: '/admin/articles', title: 'Articles', singular: 'Article', description: 'Draft, feature, order, and publish technical writing.', fields: [{ name: 'title', label: 'Title', required: true }, { name: 'slug', label: 'Slug', required: true }, { name: 'excerpt', label: 'Excerpt', type: 'textarea', full: true }, { name: 'content', label: 'Article content', type: 'textarea', full: true }, { name: 'tags', label: 'Tags (comma separated)', type: 'tags', full: true }, { name: 'published_at', label: 'Publish date', type: 'date' }, { name: 'display_order', label: 'Display order', type: 'number' }, { name: 'featured', label: 'Featured', type: 'checkbox' }, { name: 'published', label: 'Published', type: 'checkbox' }], display: (item) => ({ title: String(item.title || 'Untitled article'), subtitle: String(item.excerpt || '') }), controls: ['published', 'featured', 'display_order'] },
-  demos: { endpoint: '/admin/demos', title: 'AI Demos', singular: 'AI demo', description: 'Manage AI experiments, model type, configuration, enabled state, and order.', fields: [{ name: 'name', label: 'Name', required: true }, { name: 'slug', label: 'Slug', required: true }, { name: 'description', label: 'Description', type: 'textarea', full: true }, { name: 'model_type', label: 'Model type', required: true }, { name: 'config', label: 'Configuration (JSON object)', type: 'json', full: true }, { name: 'display_order', label: 'Display order', type: 'number' }, { name: 'enabled', label: 'Enabled', type: 'checkbox' }], display: (item) => ({ title: String(item.name || item.title || 'Untitled demo'), subtitle: String(item.model_type || '') }), controls: ['display_order'] },
+  work: { endpoint: '/admin/projects', title: 'Work', singular: 'Work item', description: 'Create, publish, feature, and order portfolio work.', fields: PROJECT_FIELDS, display: (item) => ({ title: String(item.title || 'Untitled work'), subtitle: String(item.short_description || '') }), controls: ['published', 'featured', 'display_order'] },
+  experience: { endpoint: '/admin/experiences', title: 'Experience', singular: 'Experience', description: 'Maintain roles, company details, logos, dates, and order.', fields: [{ name: 'company', label: 'Company / organization', required: true }, { name: 'role', label: 'Role', required: true }, { name: 'logo', label: 'Company logo', type: 'media' }, { name: 'employment_type', label: 'Employment type' }, { name: 'location', label: 'Location' }, { name: 'description', label: 'Description', type: 'textarea', full: true }, { name: 'start_date', label: 'Start date', type: 'date' }, { name: 'end_date', label: 'End date', type: 'date' }, { name: 'current', label: 'Current role', type: 'checkbox' }, { name: 'display_order', label: 'Display order', type: 'number' }], display: (item) => ({ title: String(item.role || 'Untitled role'), subtitle: String(item.company || '') }), controls: ['display_order'] },
+  services: { endpoint: '/admin/services', title: 'Services', singular: 'Service', description: 'Manage public service offerings.', fields: [{ name: 'title', label: 'Title', required: true }, { name: 'slug', label: 'Slug', required: true }, { name: 'short_description', label: 'Short description', type: 'textarea', full: true }, { name: 'description', label: 'Description', type: 'textarea', full: true }, { name: 'icon', label: 'Icon image', type: 'media' }, { name: 'cta_label', label: 'CTA label' }, { name: 'cta_url', label: 'CTA URL', type: 'url' }, { name: 'display_order', label: 'Display order', type: 'number' }, { name: 'published', label: 'Published', type: 'checkbox' }], display: (item) => ({ title: String(item.title || 'Untitled service'), subtitle: String(item.short_description || '') }), controls: ['published', 'display_order'] },
+  credentials: { endpoint: '/admin/certifications', title: 'Credentials', singular: 'Credential', description: 'Manage published credentials and supporting images.', fields: [{ name: 'title', label: 'Title', required: true }, { name: 'issuer', label: 'Issuer', required: true }, { name: 'description', label: 'Description', type: 'textarea', full: true }, { name: 'image', label: 'Image', type: 'media' }, { name: 'issue_date', label: 'Issue date', type: 'date' }, { name: 'expires_on', label: 'Expiry date', type: 'date' }, { name: 'credential_id', label: 'Credential ID' }, { name: 'credential_url', label: 'Credential URL', type: 'url', full: true }, { name: 'display_order', label: 'Display order', type: 'number' }, { name: 'published', label: 'Published', type: 'checkbox' }], display: (item) => ({ title: String(item.title || 'Untitled credential'), subtitle: String(item.issuer || '') }), controls: ['published', 'display_order'] },
 };
 
 function recordId(record: Record<string, unknown>) { return String(record.id ?? record.uuid ?? ''); }
@@ -187,14 +183,24 @@ function payloadFromForm(form: HTMLFormElement, fields: FieldDefinition[]) {
       const raw = String(data.get(field.name) ?? '').trim();
       payload[field.name] = raw ? JSON.parse(raw) : {};
     }
-    else payload[field.name] = String(data.get(field.name) ?? '').trim();
+    else {
+      const raw = String(data.get(field.name) ?? '').trim();
+      payload[field.name] = raw || (field.required ? '' : null);
+    }
   });
   return payload;
+}
+
+function MediaPicker({ name, label, value }: { name: string; label: string; value: unknown }) {
+  const [items, setItems] = useState<Record<string, unknown>[]>([]);
+  useEffect(() => { apiGet<unknown>('/admin/media').then((data) => setItems(toArray<Record<string, unknown>>(data))).catch(() => undefined); }, []);
+  return <label className="form-field"><span>{label}</span><select name={name} defaultValue={String(value ?? '')}><option value="">No image</option>{items.map((item) => <option key={String(item.id)} value={String(item.url)}>{String(item.original_name)}</option>)}</select>{value ? <img className="media-preview" src={String(value)} alt="Current selection" /> : null}</label>;
 }
 
 function Field({ field, value }: { field: FieldDefinition; value: unknown }) {
   const textValue = Array.isArray(value) ? value.join(', ') : value && typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value ?? '');
   if (field.type === 'checkbox') return <label className="admin-checkbox"><input name={field.name} type="checkbox" defaultChecked={truthy(value)} /><span>{field.label}</span></label>;
+  if (field.type === 'media') return <MediaPicker name={field.name} label={field.label} value={value} />;
   return <label className={`form-field ${field.full ? 'full' : ''}`}><span>{field.label}{field.required ? ' *' : ''}</span>{field.type === 'textarea' || field.type === 'json' ? <textarea name={field.name} rows={field.name === 'content' ? 12 : 5} defaultValue={textValue} required={field.required} placeholder={field.placeholder || (field.type === 'json' ? '{\n  "key": "value"\n}' : undefined)} /> : field.type === 'select' ? <select name={field.name} defaultValue={textValue}>{field.options?.map((option) => <option key={option} value={option}>{option}</option>)}</select> : <input name={field.name} type={field.type === 'tags' ? 'text' : field.type || 'text'} defaultValue={textValue} required={field.required} placeholder={field.placeholder} />}</label>;
 }
 
@@ -250,45 +256,46 @@ function MessagesPage() {
   const [attempt, setAttempt] = useState(0);
   useEffect(() => { apiGet<unknown>('/admin/messages').then((payload) => setMessages(toArray<MessageRecord>(payload))).catch((requestError) => setError(requestError instanceof Error ? requestError.message : 'Messages unavailable.')); }, [attempt]);
   const setStatus = async (message: MessageRecord, status: string) => { try { await apiWrite(`/admin/messages/${encodeURIComponent(String(message.id))}`, 'PATCH', { status }); setMessages((current) => current?.map((item) => item.id === message.id ? { ...item, status } : item) ?? null); } catch (requestError) { setError(requestError instanceof Error ? requestError.message : 'Status update failed.'); } };
-  return <><AdminPageHeader title="Messages" copy="Review inquiries and move each conversation through a clear status." />{error && <ErrorBlock label={error} onRetry={() => setAttempt((value) => value + 1)} />}{messages === null && !error ? <LoadingBlock /> : messages?.length ? <div className="message-list">{messages.map((message) => <article className="admin-panel" key={String(message.id)}><div className="message-head"><div><span className="eyebrow">{String(message.category || message.project_type || 'Inquiry')}</span><h2>{message.name || 'Unnamed inquiry'}</h2><a href={`mailto:${message.email}`}>{message.email}</a>{message.company && <p>{message.company}</p>}</div><label className="message-status"><span>Status</span><select value={message.status || 'new'} onChange={(event) => void setStatus(message, event.target.value)}>{MESSAGE_STATUSES.map((status) => <option key={status} value={status}>{status.replace('_', ' ')}</option>)}</select></label></div><div className="message-details"><span><b>Budget</b>{message.budget_range || '—'}</span><span><b>Timeline</b>{message.timeline || '—'}</span><span><b>Received</b>{formatDate(message.created_at)}</span></div>{message.subject && <h3>{String(message.subject)}</h3>}<p className="message-body">{message.message || 'No message supplied.'}</p></article>)}</div> : messages && <EmptyBlock label="No inquiries received yet." />}</>;
+  return <><AdminPageHeader title="Messages" copy="Review inquiries and move each conversation through a clear status." />{error && <ErrorBlock label={error} onRetry={() => setAttempt((value) => value + 1)} />}{messages === null && !error ? <LoadingBlock /> : messages?.length ? <div className="message-list">{messages.map((message) => <article className="admin-panel" key={String(message.id)}><div className="message-head"><div><span className="eyebrow">{String(message.category || message.project_type || 'Inquiry')}</span><h2>{message.subject || 'Portfolio inquiry'}</h2><p>{message.name || 'Unnamed inquiry'}</p><a href={`mailto:${message.email}`}>{message.email}</a>{message.company && <p>{message.company}</p>}</div><label className="message-status"><span>Status</span><select value={message.status || 'new'} onChange={(event) => void setStatus(message, event.target.value)}>{MESSAGE_STATUSES.map((status) => <option key={status} value={status}>{status.replace('_', ' ')}</option>)}</select></label></div><div className="message-details"><span><b>Budget</b>{message.budget_range || '—'}</span><span><b>Timeline</b>{message.timeline || '—'}</span><span><b>Received</b>{formatDate(message.created_at)}</span></div><p className="message-body">{message.message || 'No message supplied.'}</p></article>)}</div> : messages && <EmptyBlock label="No inquiries received yet." />}</>;
 }
 
 function MediaPage() {
   const [items, setItems] = useState<Record<string, unknown>[]>([]);
   const [error, setError] = useState('');
-  const load = () => apiGet<unknown>('/admin/media').then((value) => setItems(toArray(value))).catch((reason) => setError(reason instanceof Error ? reason.message : 'Media unavailable.'));
+  const load = () => apiGet<unknown>('/admin/media').then((data) => setItems(toArray<Record<string, unknown>>(data))).catch((e) => setError(e instanceof Error ? e.message : 'Media unavailable.'));
   useEffect(() => { void load(); }, []);
-  const upload = async (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); const data = new FormData(event.currentTarget); try { await apiPost('/admin/media', data); event.currentTarget.reset(); await load(); } catch (reason) { setError(reason instanceof Error ? reason.message : 'Upload failed.'); } };
-  const remove = async (id: unknown) => { if (!window.confirm('Delete this unused image?')) return; try { await apiDelete(`/admin/media/${encodeURIComponent(String(id))}`); await load(); } catch (reason) { setError(reason instanceof Error ? reason.message : 'Delete failed.'); } };
-  return <><AdminPageHeader title="Media" copy="Upload validated portfolio images and remove only assets that are not in use." />{error && <ErrorBlock label={error} />}<section className="admin-panel"><form onSubmit={upload}><input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required /> <button className="primary-button compact">Upload image</button></form></section><div className="project-grid">{items.map((item) => <article className="admin-panel" key={String(item.id)}><img src={String(item.url)} alt={String(item.original_name)} style={{maxWidth: '100%', maxHeight: 180}} /><h3>{String(item.original_name)}</h3><p>{String(item.width)} × {String(item.height)} · {String(item.size)} bytes</p><button className="danger-button compact" onClick={() => void remove(item.id)}>Delete</button></article>)}</div></>;
+  const upload = async (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); setError(''); try { await apiPost('/admin/media', new FormData(event.currentTarget)); event.currentTarget.reset(); await load(); } catch (e) { setError(e instanceof Error ? e.message : 'Upload failed.'); } };
+  const remove = async (id: unknown) => { if (!window.confirm('Delete this unused image?')) return; try { await apiDelete(`/admin/media/${encodeURIComponent(String(id))}`); await load(); } catch (e) { setError(e instanceof Error ? e.message : 'Delete failed.'); } };
+  return <><AdminPageHeader title="Media" copy="Upload and select images used by portfolio content." />{error && <ErrorBlock label={error} />}<section className="admin-panel"><form className="admin-form" onSubmit={upload}><label className="form-field"><span>Image (max 5 MB)</span><input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required /></label><label className="form-field"><span>Alt text</span><input name="alt_text" /></label><button className="primary-button compact" type="submit">Upload image</button></form></section><section className="admin-panel resource-list">{items.map((item) => <article key={String(item.id)}><img className="media-preview" src={String(item.url)} alt={String(item.alt_text || item.original_name)} /><div className="resource-copy"><h3>{String(item.original_name)}</h3><p>{String(item.url)}</p><small>{Math.ceil(Number(item.size) / 1024)} KB</small></div><button className="danger" type="button" onClick={() => void remove(item.id)}>Delete</button></article>)}</section></>;
 }
+
+const SITE_FIELDS: FieldDefinition[] = [
+  { name: 'site_name', label: 'Site name', required: true },
+  { name: 'logo', label: 'Logo', type: 'media' }, { name: 'favicon', label: 'Favicon', type: 'media' },
+  { name: 'profile_image', label: 'Profile image', type: 'media' },
+  { name: 'hero_eyebrow', label: 'Hero eyebrow' }, { name: 'hero_title', label: 'Hero title' },
+  { name: 'hero_description', label: 'Hero description', type: 'textarea', full: true },
+  { name: 'about_title', label: 'About title' }, { name: 'about_description', label: 'About description', type: 'textarea', full: true },
+  { name: 'contact_email', label: 'Contact email' }, { name: 'linkedin_url', label: 'LinkedIn URL', type: 'url' },
+  { name: 'github_url', label: 'GitHub URL', type: 'url' }, { name: 'cv_url', label: 'CV / resume URL', type: 'url' },
+  { name: 'resume_url', label: 'Uploaded resume', type: 'media' },
+  { name: 'default_og_image', label: 'Default social image', type: 'media' }, { name: 'footer_text', label: 'Footer text' },
+];
 
 function SettingsPage() {
   const auth = useAuth();
   const [settings, setSettings] = useState<Record<string, unknown> | null>(null);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
-  useEffect(() => { apiGet<unknown>('/admin/settings').then((payload) => setSettings(unwrap<Record<string, unknown>>(payload))).catch((requestError) => setError(requestError instanceof Error ? requestError.message : 'Settings unavailable.')); }, []);
+  const load = () => apiGet<unknown>('/admin/settings').then((payload) => setSettings(unwrap<Record<string, unknown>>(payload))).catch((requestError) => setError(requestError instanceof Error ? requestError.message : 'Settings unavailable.'));
+  useEffect(() => { void load(); }, []);
+  const saveSettings = async (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); try { await apiWrite('/admin/settings', 'PUT', payloadFromForm(event.currentTarget, SITE_FIELDS)); setNotice('Site settings updated.'); await load(); } catch (e) { setError(e instanceof Error ? e.message : 'Settings update failed.'); } };
   const changePassword = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
+    event.preventDefault(); const form = event.currentTarget; const data = new FormData(form);
     if (data.get('new_password') !== data.get('confirm_password')) { setError('New password confirmation does not match.'); return; }
-    setError('');
-    try {
-      await apiPost('/admin/settings/password', { current_password: data.get('current_password'), new_password: data.get('new_password') });
-      setNotice('Password updated. Sign in again with the new password.');
-      form.reset();
-      await auth.logout();
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : 'Password update failed.'); }
+    try { await apiPost('/admin/settings/password', { current_password: data.get('current_password'), new_password: data.get('new_password') }); setNotice('Password updated. Sign in again.'); await auth.logout(); } catch (e) { setError(e instanceof Error ? e.message : 'Password update failed.'); }
   };
-  const saveSettings = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault(); const data = new FormData(event.currentTarget);
-    const payload = Object.fromEntries(data.entries());
-    try { const updated = unwrap<Record<string, unknown>>(await apiWrite('/admin/settings', 'PUT', payload)); setSettings(updated); setNotice('Site settings updated.'); setError(''); }
-    catch (requestError) { setError(requestError instanceof Error ? requestError.message : 'Settings update failed.'); }
-  };
-  return <><AdminPageHeader title="Settings" copy="Review operational settings and manage account security." />{notice && <div className="admin-notice">{notice}</div>}{error && <ErrorBlock label={error} />}{!settings && !error ? <LoadingBlock /> : settings && <div className="settings-grid"><section className="admin-panel"><h2>Site settings</h2><form className="admin-form single" onSubmit={saveSettings}>{['site_title','hero_title','hero_description','contact_email','linkedin_url','github_url','availability_text'].map((key) => <label className="form-field" key={key}><span>{key.replaceAll('_', ' ')}</span>{key === 'hero_description' ? <textarea name={key} defaultValue={String(settings[key] ?? '')} rows={4} /> : <input name={key} defaultValue={String(settings[key] ?? '')} type={key.includes('url') ? 'url' : key === 'contact_email' ? 'email' : 'text'} />}</label>)}<button className="primary-button compact" type="submit">Save site settings</button></form></section><section className="admin-panel"><h2>Update password</h2><form className="admin-form single" onSubmit={changePassword}><label className="form-field"><span>Current password</span><input type="password" name="current_password" minLength={8} required autoComplete="current-password" /></label><label className="form-field"><span>New password</span><input type="password" name="new_password" minLength={8} required autoComplete="new-password" /></label><label className="form-field"><span>Confirm new password</span><input type="password" name="confirm_password" minLength={8} required autoComplete="new-password" /></label><button className="primary-button compact" type="submit">Update password</button></form></section></div>}</>;
+  return <><AdminPageHeader title="Settings" copy="Edit public site content and account security." />{notice && <div className="admin-notice">{notice}</div>}{error && <ErrorBlock label={error} />}{settings && <div className="settings-grid"><section className="admin-panel"><h2>Site settings</h2><form className="admin-form single" onSubmit={saveSettings} key={String(settings.updated_at)}>{SITE_FIELDS.map((field) => <Field key={field.name} field={field} value={settings[field.name]} />)}<button className="primary-button compact" type="submit">Save settings</button></form></section><section className="admin-panel"><h2>Update password</h2><form className="admin-form single" onSubmit={changePassword}><label className="form-field"><span>Current password</span><input type="password" name="current_password" minLength={8} required /></label><label className="form-field"><span>New password</span><input type="password" name="new_password" minLength={16} required /></label><label className="form-field"><span>Confirm password</span><input type="password" name="confirm_password" minLength={16} required /></label><button className="primary-button compact" type="submit">Update password</button></form></section></div>}</>;
 }
 
 function AdminRoutes() {

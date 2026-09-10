@@ -29,9 +29,9 @@ services:
       - .env
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-      MEDIA_ROOT: /var/lib/derajat-tech/media
+      UPLOAD_DIR: /app/uploads
     volumes:
-      - derajat-media-data:/var/lib/derajat-tech/media
+      - derajat-uploads:/app/uploads
 
     depends_on:
       db:
@@ -73,8 +73,8 @@ services:
 volumes:
   derajat-db-data:
     name: derajat-db-data
-  derajat-media-data:
-    name: derajat-media-data
+  derajat-uploads:
+    name: derajat-uploads
 
 networks:
   derajat-edge:

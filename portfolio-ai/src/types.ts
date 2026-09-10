@@ -11,6 +11,8 @@ export interface Project {
   year?: string | number;
   client?: string;
   role?: string;
+  start_date?: string;
+  end_date?: string;
   problem?: string;
   solution?: string;
   context?: string;
@@ -119,15 +121,46 @@ export interface Demo {
   [key: string]: unknown;
 }
 
+export interface Service {
+  id?: Id;
+  title: string;
+  slug: string;
+  short_description?: string;
+  description?: string;
+  icon?: string;
+  cta_label?: string;
+  cta_url?: string;
+  published?: boolean;
+  display_order?: number;
+}
+
+export interface SiteSettings {
+  site_name?: string;
+  logo?: string;
+  favicon?: string;
+  profile_image?: string;
+  hero_eyebrow?: string;
+  hero_title?: string;
+  hero_description?: string;
+  about_title?: string;
+  about_description?: string;
+  contact_email?: string;
+  linkedin_url?: string;
+  github_url?: string;
+  resume_url?: string;
+  cv_url?: string;
+  default_og_image?: string;
+  footer_text?: string;
+}
+
 export interface HomeContent {
   projects: Project[];
   featured_projects: Project[];
   experiences: Experience[];
-  services: Array<{ id?: Id; title: string; slug: string; description?: string; icon?: string }>;
   skills: Skill[];
   certifications: Certification[];
-  credentials: Certification[];
-  site_settings?: Record<string, unknown> | null;
+  services: Service[];
+  settings: SiteSettings | null;
   articles: Article[];
 }
 
@@ -143,8 +176,8 @@ export interface MessageRecord {
   id: Id;
   name?: string;
   email?: string;
-  subject?: string;
   company?: string;
+  subject?: string;
   project_type?: string;
   budget_range?: string;
   timeline?: string;
