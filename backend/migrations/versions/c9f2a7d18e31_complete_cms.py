@@ -17,7 +17,8 @@ depends_on: str | Sequence[str] | None = None
 
 def upgrade() -> None:
     op.add_column(
-        "services", sa.Column("short_description", sa.String(500), nullable=False, server_default="")
+        "services",
+        sa.Column("short_description", sa.String(500), nullable=False, server_default=""),
     )
     op.add_column("services", sa.Column("cta_label", sa.String(120), nullable=True))
     op.add_column("services", sa.Column("cta_url", sa.String(500), nullable=True))
@@ -54,7 +55,8 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     op.add_column(
-        "site_settings", sa.Column("availability_text", sa.String(250), nullable=False, server_default="")
+        "site_settings",
+        sa.Column("availability_text", sa.String(250), nullable=False, server_default=""),
     )
     op.add_column(
         "site_settings", sa.Column("key", sa.String(100), nullable=False, server_default="default")
@@ -81,8 +83,12 @@ def downgrade() -> None:
         server_default=None,
     )
 
-    op.add_column("media_assets", sa.Column("height", sa.Integer(), nullable=False, server_default="0"))
-    op.add_column("media_assets", sa.Column("width", sa.Integer(), nullable=False, server_default="0"))
+    op.add_column(
+        "media_assets", sa.Column("height", sa.Integer(), nullable=False, server_default="0")
+    )
+    op.add_column(
+        "media_assets", sa.Column("width", sa.Integer(), nullable=False, server_default="0")
+    )
     op.drop_column("media_assets", "alt_text")
 
     op.drop_column("services", "cta_url")
