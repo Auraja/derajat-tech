@@ -368,7 +368,7 @@ class EventAccepted(BaseModel):
 
 class PasswordChange(BaseModel):
     current_password: str = Field(min_length=8, max_length=256)
-    new_password: str = Field(min_length=16, max_length=256)
+    new_password: str = Field(min_length=8, max_length=256)
 
 
 class ServiceFields(BaseModel):

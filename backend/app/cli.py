@@ -59,8 +59,8 @@ def create_admin(argv: list[str] | None = None) -> None:
     parser.add_argument("--name", required=True)
     args = parser.parse_args(argv)
     password = os.environ.get("ADMIN_PASSWORD") or getpass("Admin password: ")
-    if len(password) < 16:
-        raise SystemExit("Admin password must contain at least 16 characters.")
+    if len(password) < 8:
+        raise SystemExit("Admin password must contain at least 8 characters.")
 
     email = args.email.strip().lower()
     with session_scope() as db:
