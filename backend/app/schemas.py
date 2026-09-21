@@ -225,6 +225,61 @@ class CertificationResponse(CertificationFields, Timestamped):
     pass
 
 
+class TeachingActivity(BaseModel):
+    type: str = Field(min_length=1, max_length=50)
+    startDate: date
+    endDate: date
+    mode: str | None = Field(default=None, max_length=30)
+    notes: str | None = None
+
+    @field_validator("endDate")
+    @classmethod
+    def end_after_start(cls, value: date, info):
+        start = info.data.get("startDate")
+        if start and value < start:
+            raise ValueError("endDate must not be before startDate")
+        return value
+
+
+class TeachingSessionFields(BaseModel):
+    title: str = Field(min_length=1, max_length=300)
+    activities: list[TeachingActivity] = Field(min_length=1)
+    participantCount: int | None = Field(default=None, ge=0)
+    participantLabel: str | None = Field(default=None, max_length=120)
+    location: str | None = Field(default=None, max_length=200)
+    instructors: list[str] = Field(min_length=1)
+    status: str = Field(default="planned", pattern="^(planned|ongoing|completed|cancelled)$")
+    notes: str | None = None
+    source: str = Field(default="manual", pattern="^(manual|external_ai)$")
+
+
+class TeachingSessionCreate(TeachingSessionFields):
+    pass
+
+
+class TeachingSessionUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=300)
+    activities: list[TeachingActivity] | None = None
+    participantCount: int | None = Field(default=None, ge=0)
+    participantLabel: str | None = Field(default=None, max_length=120)
+    location: str | None = Field(default=None, max_length=200)
+    instructors: list[str] | None = None
+    status: str | None = Field(default=None, pattern="^(planned|ongoing|completed|cancelled)$")
+    notes: str | None = None
+
+
+class TeachingSessionResponse(Timestamped):
+    title: str
+    activities: list[TeachingActivity]
+    participantCount: int | None
+    participantLabel: str | None
+    location: str | None
+    instructors: list[str]
+    status: str
+    notes: str | None
+    source: str
+
+
 class ArticleFields(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     slug: Slug

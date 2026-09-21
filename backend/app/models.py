@@ -199,6 +199,20 @@ class SiteSetting(UUIDTimestampMixin, Base):
     footer_text: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
 
+class TeachingSession(UUIDTimestampMixin, Base):
+    __tablename__ = "teaching_sessions"
+
+    title: Mapped[str] = mapped_column(String(300), index=True)
+    activities: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    participant_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    participant_label: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    location: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    instructors: Mapped[list[str]] = mapped_column(JSON, default=list)
+    status: Mapped[str] = mapped_column(String(30), default="planned", index=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source: Mapped[str] = mapped_column(String(30), default="manual")
+
+
 class DemoModel(UUIDTimestampMixin, Base):
     __tablename__ = "demo_models"
 

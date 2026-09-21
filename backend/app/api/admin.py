@@ -24,6 +24,7 @@ from app.models import (
     Service,
     SiteSetting,
     Skill,
+    TeachingSession,
     VisitorEvent,
 )
 from app.schemas import (
@@ -55,6 +56,9 @@ from app.schemas import (
     SkillCreate,
     SkillResponse,
     SkillUpdate,
+    TeachingSessionCreate,
+    TeachingSessionResponse,
+    TeachingSessionUpdate,
 )
 from app.services.auth import hash_password, verify_password
 
@@ -111,6 +115,100 @@ def _delete(db: Session, item: object) -> Response:
 
 def _ordered(db: Session, model: Any) -> list[Any]:
     return list(db.scalars(select(model).order_by(model.display_order, model.created_at)))
+
+
+def _schedule_response(item: TeachingSession) -> dict[str, Any]:
+    return {
+        "id": item.id,
+        "created_at": item.created_at,
+        "updated_at": item.updated_at,
+        "title": item.title,
+        "activities": item.activities,
+        "participantCount": item.participant_count,
+        "participantLabel": item.participant_label,
+        "location": item.location,
+        "instructors": item.instructors,
+        "status": item.status,
+        "notes": item.notes,
+        "source": item.source,
+    }
+
+
+@router.get("/teaching-sessions", response_model=list[TeachingSessionResponse])
+def list_teaching_sessions(db: DbSession) -> list[dict[str, Any]]:
+    return [
+        _schedule_response(item)
+        for item in db.scalars(select(TeachingSession).order_by(TeachingSession.created_at.desc()))
+    ]
+
+
+@router.post("/teaching-sessions", response_model=TeachingSessionResponse, status_code=201)
+def create_teaching_session(payload: TeachingSessionCreate, db: DbSession) -> dict[str, Any]:
+    data = payload.model_dump(mode="json")
+    item = TeachingSession(
+        title=data["title"],
+        activities=data["activities"],
+        participant_count=data["participantCount"],
+        participant_label=data["participantLabel"],
+        location=data["location"],
+        instructors=data["instructors"],
+        status=data["status"],
+        notes=data["notes"],
+        source=data["source"],
+    )
+    db.add(item)
+    db.commit()
+    db.refresh(item)
+    return _schedule_response(item)
+
+
+@router.post(
+    "/teaching-sessions/import", response_model=list[TeachingSessionResponse], status_code=201
+)
+def import_teaching_sessions(payload: dict[str, Any], db: DbSession) -> list[dict[str, Any]]:
+    sessions = payload.get("sessions") if isinstance(payload, dict) else None
+    if not isinstance(sessions, list) or not sessions:
+        raise HTTPException(status_code=422, detail="JSON must contain a non-empty sessions array")
+    created: list[dict[str, Any]] = []
+    for raw in sessions:
+        data = TeachingSessionCreate.model_validate({**raw, "source": "external_ai"}).model_dump(
+            mode="json"
+        )
+        item = TeachingSession(
+            title=data["title"],
+            activities=data["activities"],
+            participant_count=data["participantCount"],
+            participant_label=data["participantLabel"],
+            location=data["location"],
+            instructors=data["instructors"],
+            status=data["status"],
+            notes=data["notes"],
+            source="external_ai",
+        )
+        db.add(item)
+        db.flush()
+        created.append(_schedule_response(item))
+    db.commit()
+    return created
+
+
+@router.patch("/teaching-sessions/{item_id}", response_model=TeachingSessionResponse)
+def update_teaching_session(
+    item_id: uuid.UUID, payload: TeachingSessionUpdate, db: DbSession
+) -> dict[str, Any]:
+    item = _get_or_404(db, TeachingSession, item_id)
+    data = payload.model_dump(mode="json", exclude_unset=True)
+    mapping = {"participantCount": "participant_count", "participantLabel": "participant_label"}
+    for field, value in data.items():
+        setattr(item, mapping.get(field, field), value)
+    db.commit()
+    db.refresh(item)
+    return _schedule_response(item)
+
+
+@router.delete("/teaching-sessions/{item_id}", status_code=204)
+def delete_teaching_session(item_id: uuid.UUID, db: DbSession) -> Response:
+    return _delete(db, _get_or_404(db, TeachingSession, item_id))
 
 
 @router.get("/projects", response_model=list[ProjectResponse])

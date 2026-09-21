@@ -4,6 +4,7 @@ import { apiDelete, apiGet, apiPost, apiWrite, toArray, unwrap } from '../api';
 import type { MessageRecord, User } from '../types';
 import { AdminNavLink, EmptyBlock, ErrorBlock, LoadingBlock } from '../components/Site';
 import { Seo } from '../seo';
+import { TeachingSessionsPage } from './TeachingSessions';
 
 type AuthState = 'loading' | 'authenticated' | 'guest';
 
@@ -87,6 +88,7 @@ const NAV = [
   ['/services', 'Services'],
   ['/credentials', 'Credentials'],
   ['/messages', 'Messages'],
+  ['/teaching-sessions', 'Jadwal Mengajar'],
   ['/media', 'Media'],
   ['/settings', 'Settings'],
 ] as const;
@@ -300,7 +302,7 @@ function SettingsPage() {
 }
 
 function AdminRoutes() {
-  return <Routes><Route index element={<AdminOverview />} /><Route path="work" element={<AdminResourcePage config={RESOURCE_CONFIGS.work} />} /><Route path="experience" element={<AdminResourcePage config={RESOURCE_CONFIGS.experience} />} /><Route path="services" element={<AdminResourcePage config={RESOURCE_CONFIGS.services} />} /><Route path="credentials" element={<AdminResourcePage config={RESOURCE_CONFIGS.credentials} />} /><Route path="messages" element={<MessagesPage />} /><Route path="media" element={<MediaPage />} /><Route path="settings" element={<SettingsPage />} /><Route path="*" element={<Navigate to="/admin" replace />} /></Routes>;
+  return <Routes><Route index element={<AdminOverview />} /><Route path="work" element={<AdminResourcePage config={RESOURCE_CONFIGS.work} />} /><Route path="experience" element={<AdminResourcePage config={RESOURCE_CONFIGS.experience} />} /><Route path="services" element={<AdminResourcePage config={RESOURCE_CONFIGS.services} />} /><Route path="credentials" element={<AdminResourcePage config={RESOURCE_CONFIGS.credentials} />} /><Route path="messages" element={<MessagesPage />} /><Route path="teaching-sessions" element={<TeachingSessionsPage />} /><Route path="media" element={<MediaPage />} /><Route path="settings" element={<SettingsPage />} /><Route path="*" element={<Navigate to="/admin" replace />} /></Routes>;
 }
 
 export function AdminApp() {

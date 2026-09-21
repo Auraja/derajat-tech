@@ -347,6 +347,20 @@ p { color: var(--muted); }
 .metric-card span { color: var(--muted); font-size: .72rem; letter-spacing: .04em; }
 .metric-card strong { color: var(--navy); font-family: var(--display); font-size: 1.75rem; font-weight: 500; overflow-wrap: anywhere; }
 .admin-panel { margin-bottom: 22px; padding: 25px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); box-shadow: 0 12px 35px rgba(23, 51, 79, .04); }
+.schedule-json { width: 100%; margin: 0 0 14px; padding: 14px; border: 1px solid var(--line); border-radius: 8px; font: 0.86rem/1.5 ui-monospace, monospace; background: #fbfcfd; }
+.schedule-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 18px 0; }
+.schedule-toolbar .active { border-color: var(--navy); background: var(--navy); color: white; }
+.schedule-month { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.schedule-month input { padding: 8px; border: 1px solid var(--line); border-radius: 7px; }
+.conflict-badge { display: inline-block; margin-left: 8px; padding: 3px 7px; border-radius: 999px; color: #8c2c22; background: #ffe8e4; font-size: .72rem; font-weight: 700; }
+.activity-fields { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; padding: 14px; border: 1px dashed var(--line); border-radius: 8px; }
+.gantt-head, .gantt-row { display: grid; grid-template-columns: minmax(180px, 1.1fr) 2fr; gap: 18px; align-items: center; }
+.gantt-head { padding-bottom: 10px; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; }
+.gantt-row { padding: 14px 0; border-top: 1px solid var(--line); }
+.gantt-track { min-height: 36px; display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: 7px; background: repeating-linear-gradient(90deg, #f4f7f9 0, #f4f7f9 calc(14.28% - 1px), #e4eaee calc(14.28% - 1px), #e4eaee 14.28%); }
+.gantt-bar { display: inline-flex; min-height: 26px; align-items: center; padding: 0 10px; border-radius: 5px; color: white; background: #4b718b; font-size: .76rem; font-weight: 700; }
+.gantt-bar.has-conflict { background: #b84238; }
+@media (max-width: 700px) { .schedule-toolbar, .gantt-head, .gantt-row { display: block; } .schedule-month { margin-top: 12px; } .gantt-track { margin-top: 8px; } .activity-fields { grid-template-columns: 1fr; } }
 .admin-panel h2 { color: var(--navy); font-size: 1.45rem; }
 .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
 .panel-heading h2 { margin: 0; }
